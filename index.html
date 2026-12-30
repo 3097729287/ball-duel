@@ -2356,7 +2356,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
   }
   function drawSprite(k, x, y, r, flip = false, turn = 0) {
     const im = rosterArt[k];
-    if (!im.complete || !im.naturalWidth) return disc(x, y, r, roster[k].color);
+    if (!im.complete || !im.naturalWidth) return disc(x, y, r, (roster[k] || { color: "#92bdff" }).color);
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(turn + (portrait ? -Math.PI / 2 : 0));
@@ -2890,7 +2890,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       else music();
     });
     window.addEventListener("hashchange", loadReplay);
-    loadReplay();
+    setTimeout(loadReplay, 0);
   }
   function boot() {
     $$("i[data-i]").forEach((i) => i.outerHTML = icon(i.dataset.i));
