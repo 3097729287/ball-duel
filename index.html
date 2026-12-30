@@ -416,6 +416,41 @@ body,main{max-width:100vw}#modes button{padding:0 clamp(13px,1.5vw,26px);font-si
 }
 
 
+.finBook{color:#ffe168;font-style:italic}
+#pickHead .finBook+.link{margin-left:8px}
+.secrets .tabs{position:sticky;top:-8px;padding:7px 0;background:#172848;z-index:2}
+.secrets .recipe h3{letter-spacing:.6px;font-size:21px;color:#ffe45b}
+.secrets .recipe b{display:block;color:#bccff7;font-size:14px;margin-top:3px}
+.secrets .recipe .try{font-size:14px;min-height:36px;padding:0 15px;margin-top:8px}
+.secrets .recipe img{filter:drop-shadow(0 3px 6px #070a21)}
+.elementsTable{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.elementsTable div{display:grid;gap:3px;background:#0b1532c4;border:1px solid #3c527a;border-radius:12px;padding:9px 11px}
+.elementsTable b,.kitGuide .lesson{color:#ffda67}
+#extraControls.simple .hints{display:block;font-size:14px;flex:1;margin:0 8px}
+#extraControls>span{color:#dbeaff;text-align:center;font-size:15px;line-height:1.5}
+#extraControls .hints{font-size:14px;color:#ffd879}
+.recipeBtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.secrets .recipeBtns .soft,.secrets .recipe .recipeBtns .try{padding:0 14px;min-height:38px;font-size:14px;margin-top:7px}
+.secrets .example{background:linear-gradient(#ffea80,#ffbb25);border:1px solid #ffe793;color:#3b210e}
+.secrets .example i{font-size:11px}
+@media(max-width:480px){.secrets .recipeBtns .soft,.secrets .recipe .recipeBtns .try{padding:0 8px}.secrets .recipe>img{width:40px}}
+.roundFins{max-height:102px;overflow:auto;background:#060c2682;padding:4px 6px;border-radius:10px;margin:6px auto}
+.roundFins p{font-size:14px}.roundFins b{color:#ffdf6a}
+@media(max-width:670px){
+ #pickHead{gap:6px}#pickHead .finBook+.link{margin-left:6px}
+ #pickHead .link{font-size:14px}#pickHead .link i{display:none}
+ #extraControls>span{font-size:13px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .secrets .recipe img{width:51px}.secrets .recipe small{display:block}.secrets .recipe{align-items:flex-start}.secrets .recipe h3{font-size:19px}
+ .secrets .recipe p{font-size:15px}.secrets .recipe .try{font-size:14px}.elementsTable small{font-size:13px}
+}
+@media(max-height:620px) and (orientation:landscape){
+ #pickHead{display:grid;gap:1px}#pickHead .finBook{display:flex;font-size:12px;min-height:20px;margin:0}
+ #banks{display:flex;gap:1px}#banks button{font-size:12px;padding:0 4px;min-height:22px}
+ #extraControls.simple .hints{display:none}
+}
+@media(max-width:348px){#banks button{padding:0 5px}#pickHead .link{font-size:13px}#pickHead{gap:3px}}
+
+
 #loader{position:fixed;z-index:1000;inset:0;background:#09112a;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:17px}
 #loader b{color:#ffdb55;font-size:30px;font-weight:1000;font-style:italic}#loader a{color:white;border:1px solid #6985cc;border-radius:13px;padding:10px 24px;text-decoration:none}
 #loader span{display:block;padding:0 24px;color:#cedfff;font-size:15px}
@@ -1272,15 +1307,15 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
         if (this.n >= 2 && kind === "skill" && n > 4) n = Math.round(n * (this.n === 5 ? 0.73 : 0.84));
         if (this.t < 3 && n > 4) n = Math.round(n * 0.9);
         if (this.t > 18 && n >= 5) n = Math.round(n * 1.18);
-        if (a.k === 7 && this.n > 1 && kind !== "hit") n = Math.max(1, Math.round(n * 0.77));
+        if (a.k === 7 && this.n > 1 && kind !== "hit") n = Math.max(1, Math.round(n * (this.fifth ? 0.9 : 0.77)));
         if (a.k === 26 && this.n > 1 && kind !== "hit") n = Math.max(1, Math.round(n * 0.84));
         if (a.k === 2 && n > 9) n -= 1;
         if ([9, 15].includes(a.k) && kind === "skill" && n > 6) n += 1;
         if (this.n > 1 && [12, 13, 16].includes(a.k) && n >= 6) n--;
         if (this.n > 1 && [3, 6, 17, 20].includes(a.k) && n >= 6) n++;
-        if (a.k === 25 && this.n === 1 && kind === "skill" && n > 5 && n < 12) n += 1;
+        if (!this.fifth && a.k === 25 && this.n === 1 && kind === "skill" && n > 5 && n < 12) n += 1;
       }
-      if (a && n >= 6 && advantage[(advantage.indexOf(fighters[a.k].el) + 1) % 8] === fighters[b.k].el) n += Math.round(n * 0.11);
+      if (!this.fifth && a && n >= 6 && advantage[(advantage.indexOf(fighters[a.k].el) + 1) % 8] === fighters[b.k].el) n += Math.round(n * 0.11);
       if (a && b.k === 18 && b.extra && n >= 4 && (a.x - b.x) * b.dx + (a.y - b.y) * b.dy > 0) {
         b.extra--;
         n -= 3;
@@ -1300,6 +1335,9 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
         this.emit("block", b);
         return 0;
       }
+      return this.debit(a, b, n, kind);
+    }
+    debit(a, b, n, kind) {
       n = Math.min(n, b.hp);
       b.hp -= n;
       b.armor = this.t + 0.28;
@@ -1342,7 +1380,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
         n += 2;
         this.proc(a, "寒爪 +2");
       }
-      if (count === 3) {
+      if (!this.fifth && count === 3) {
         b.broken = true;
         b.guard = b.parry = 0;
         b.shield = Math.max(0, b.shield - 5);
@@ -1359,7 +1397,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       b.chainCount = count;
       b.chainTotal = (link ? b.chainTotal : 0) + result;
       if (count >= 2) this.emit("comboCount", b, count, { side: a.team, total: b.chainTotal });
-      if (count === 5) {
+      if (!this.fifth && count === 5) {
         this.shove(a, b, 0.3);
         this.emit("guard", b, "重击");
       }
@@ -1371,7 +1409,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       }
       if (a.k === 10) this.proc(a);
       if (a.k === 1 || a.k === 20 || a.k === 17 && level === 1) b.slow = s + 0.85;
-      if (a.k === 10 || [5, 22].includes(a.k) && level === 1) this.heal(a, this.ffa ? 1 : 2);
+      if (a.k === 10 || [5, 22].includes(a.k) && level === 1) this.heal(a, this.ffa ? 1 : this.fifth && a.k === 10 && this.n === 1 ? 3 : 2);
       if (cross || chain) {
         const rx = cross ? comboPair(fighters[prior.k].el, f.el) : ["", f.e + " · 追击", "斩", [1, 0, 0, 0, 3, 1, 1, 2, 0, 2, 3, 1, 2, 2, 1, 0, 0, 0, 0, 1, 0, 3, 2, 2, 2, 2][a.k]];
         b.lock = s + 2.3;
@@ -1645,7 +1683,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
           ray(17, 60);
           break;
         case 16:
-          for (const d of foes) {
+          for (const d of this.fifth ? [b, ...foes.filter((p) => p !== b).sort((p, q) => distance2(p, a) - distance2(q, a)).slice(0, 2)] : foes) {
             this.hit(a, d, d === b ? 16 : 7, 2);
             this.emit("nova", d, c.color, 65);
           }
@@ -1936,13 +1974,13 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       const t = this.t;
       if (t < a.wall) return;
       a.wall = t + 0.14;
-      a.parry = t + 0.24;
+      a.parry = this.fifth ? 0 : t + 0.24;
       if (a.k === 18 || a.k === 21) {
         a.extra = Math.min(3, a.extra + 1);
         this.proc(a, fighters[a.k].passive + " ×" + a.extra);
       }
       this.emit("wall", a, 10);
-      if (a.k === 3) {
+      if (a.k === 3 && !this.pinSword) {
         a.extra = Math.min(3, a.extra + 1);
         this.proc(a, "剑意 ×" + a.extra);
       }
@@ -1989,7 +2027,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       if (a.k === 24 && this.tick === 1) this.clone(a, false);
       if (a.k === 26 && a.hp < 30 && !a.enraged) {
         a.enraged = true;
-        this.protect(a, this.n > 1 ? 5 : 7);
+        this.protect(a, this.n > 1 ? 5 : this.fifth ? 11 : 7);
         a.fury = t + 3;
         this.emit("cast", a, c.e, 2);
         this.emit("nova", a, c.color, 150);
@@ -2035,6 +2073,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
             a.y = q.y;
             a.portal = t + 1;
             a.trace = [];
+            if (this.crossGate) this.crossGate(a, g, q);
             this.emit("ring", a, "#f598ff", 64);
           }
         } else {
@@ -2048,6 +2087,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
           if (this.field === 6) a.slow = t + 0.75;
           else a.boost = t + 0.8;
           this.wall(a);
+          if (this.strikeTile) this.strikeTile(a, this.field === 6 ? "I" : "B");
         }
       }
       if (this.blocks) {
@@ -2066,6 +2106,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
             vector(a, aimed(q, a));
           }
           this.wall(a);
+          if (this.strikeTile) this.strikeTile(a, q.v);
           break;
         }
         if (a.burnUntil > t && this.tick % 24 === 0) this.hurt(null, a, 1);
@@ -2075,12 +2116,14 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
             a.x = q.x;
             a.y = q.y;
             a.portal = t + 1;
+            if (this.crossGate) this.crossGate(a, p, q);
             this.emit("ring", a, "#da85ff", 72);
           }
         }
       }
-      if (this.star && touching(a, this.star) && a.hp < a.max) {
-        this.heal(a, 7);
+      if (this.star && touching(a, this.star) && (a.hp < a.max || this.drawRune)) {
+        if (this.drawRune) this.drawRune(a);
+        else this.heal(a, 7);
         this.emit("ring", a, "#fff690", 52);
         this.star = null;
       }
@@ -2114,7 +2157,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       this.hit(a, b, n);
       this.score[a.uid].count++;
       a.energy = Math.min(100, a.energy + (a.k === 7 ? 7 : 3));
-      if (a.k === 4) {
+      if (a.k === 4 && !this.fifth) {
         this.zone(a, "thorn", a, 17, 5, 5);
         this.proc(a);
       }
@@ -2199,19 +2242,25 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
         q.y += q.dy * q.vel * STEP;
         if (q.x < q.r || q.x > W - q.r || q.y < q.r || q.y > H - q.r) {
           if (q.bounces-- <= 0) return false;
+          if (this.bankShot) this.bankShot(q);
           if (q.x < q.r || q.x > W - q.r) q.dx *= -1;
           if (q.y < q.r || q.y > H - q.r) q.dy *= -1;
           wallsClamp(q);
         }
+        if (this.shotTerrain && this.shotTerrain(q, a)) return false;
         if (this.blocks && q.kind !== "clone" && this.blocks.some((p) => this.overlap(q, p))) return false;
         const b = this.bodies.find((b2) => b2.team !== a.team && b2.hp && touching(q, b2));
         if (!b) return true;
+        if (this.reflect && this.reflect(q, a, b)) return true;
         if (q.kind === "clone") {
           this.hurt(a, b, 4);
-          this.protect(a, this.ffa ? 1 : this.n > 1 ? 3 : 6);
+          this.protect(a, this.ffa ? 1 : this.n > 1 && !this.fifth ? 3 : 6);
           b.mark = a.uid;
           b.expire = t + 5;
-        } else this.hit(a, b, q.power + (a.k === 8 && !near(a, b, 260) ? 2 : 0), q.lvl);
+        } else {
+          const hp = this.hit(a, b, q.power + (a.k === 8 && !near(a, b, 260) ? 2 : 0), q.lvl);
+          if (hp && this.afterShot) this.afterShot(q, a, b);
+        }
         if (q.kind === "spark") {
           const d = this.foes(a).find((d2) => d2 !== b);
           if (d) {
@@ -2231,27 +2280,34 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     updateZones() {
       const t = this.t;
       this.zones = this.zones.filter((z) => {
+        var _a;
         const a = this.bodies[z.owner], done = t + 1e-6 >= z.end;
         const list = a ? this.foes(a) : this.bodies.filter((b) => b.hp);
         const inside = list.filter((b) => z.kind === "beamX" ? Math.abs(b.x - z.x) < z.r + b.r * 0.48 : z.kind === "beamY" ? Math.abs(b.y - z.y) < z.r + b.r * 0.48 : near(b, z, z.r + b.r * (z.kind === "fire" ? 0.85 : 0.45)));
+        if (this.zoneAction) this.zoneAction(z, a, inside, done);
         if (["beamX", "beamY", "lava", "meteor"].includes(z.kind)) {
           if (done) {
             for (const b of inside) {
-              this.hurt(a, b, z.damage);
+              if ((_a = z.spent) == null ? void 0 : _a.includes(b.uid)) continue;
+              const hp = this.hurt(a, b, z.damage);
               if (a) b.slow = t + 1;
+              if (this.areaHit && hp) this.areaHit(z, a, b);
             }
             this.emit("nova", z, "#ffc445", z.r + 10);
             if (z.kind === "meteor") this.emit("ray", { x: z.x + 70, y: z.y - 250 }, z, "#ff9337");
           }
         } else if (z.kind === "mine" || z.kind === "thorn") {
           if (t - z.start > 0.35 && inside.length || done) {
-            for (const b of inside) this.hurt(a, b, z.damage);
+            for (const b of inside) {
+              const hp = this.hurt(a, b, z.damage);
+              if (this.areaHit && hp) this.areaHit(z, a, b);
+            }
             this.emit("ring", z, fighters[a.k].color, z.r);
             return false;
           }
         } else if (z.kind === "fire") {
           for (const b of inside) if (t >= b.stepMark) {
-            b.stepMark = t + 0.235;
+            b.stepMark = t + (this.fifth && this.n > 1 ? 0.36 : 0.235);
             this.hurt(a, b, 1);
             if (a.k === 0) this.proc(a);
           }
@@ -2271,7 +2327,10 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
           const period = z.kind === "rift" ? 1 : 0.67;
           if (t + 1e-6 >= z.next + (z.kind === "rift" ? 1 : 0)) {
             z.next += period;
-            for (const b of inside) this.hurt(a, b, z.damage);
+            for (const b of inside) {
+              const hp = this.hurt(a, b, z.damage);
+              if (this.areaHit && hp) this.areaHit(z, a, b);
+            }
           }
         }
         return !done;
@@ -2288,6 +2347,9 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       for (let i = 0; i < this.bodies.length; i++) for (let j = i + 1; j < this.bodies.length; j++) this.collide(this.bodies[i], this.bodies[j]);
       this.updateShots();
       this.updateZones();
+      this.checkWinner();
+    }
+    checkWinner() {
       if (this.ffa) {
         let living = this.bodies.filter((a) => a.hp > 0).sort((a, b) => b.hp / b.max - a.hp / a.max);
         for (const a of living) {
@@ -3259,7 +3321,1141 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       }
     };
   })();
-  const PUBLIC_URL = "https://3097729287.github.io/ball-duel/";
+  const health5 = [113, 138, 87, 89, 132, 109, 135, 107, 116, 100, 109, 130, 117, 120, 104, 101, 137, 124, 94, 111, 134, 130, 118, 106, 83, 83, 123];
+  const wheel = "冰火木岩雷星刃风";
+  const counterEffect = ["寒雾 · 短暂减速", "燎伤 · 少回 2 点", "缠根 · 剥离护盾", "接地 · 获得护盾", "静电 · 消散 4 能量", "回溯 · 小技提前", "截风 · 解除加速", "风解 · 清除冰缓"];
+  function elemental(d, a, b) {
+    const t = d.t, i = wheel.indexOf(fighters[a.k].el);
+    if (wheel[(i + 1) % 8] !== fighters[b.k].el || a.resonate > t || b.elementAt > t || !a.hp || !b.hp) return;
+    a.resonate = t + 6;
+    b.elementAt = t + 6;
+    switch (i) {
+      case 0:
+        b.slow = Math.min(t + 1.45, Math.max(b.slow, t) + 0.42);
+        break;
+      case 1:
+        b.wither = t + 3;
+        break;
+      case 2:
+        b.shield = Math.max(0, b.shield - 3);
+        break;
+      case 3:
+        d.protect(a, 2);
+        break;
+      case 4:
+        if (b.energy < 100) b.energy = Math.max(0, b.energy - 4);
+        break;
+      case 5:
+        a.q = Math.max(0, a.q - 0.55);
+        break;
+      case 6:
+        b.boost = 0;
+        break;
+      case 7:
+        a.slow = 0;
+        a.boost = t + 0.44;
+        break;
+    }
+    d.emit("element", b, counterEffect[i], a);
+  }
+  const finishDefs = {
+    sword: ["折光居合", "剑线命中 · 借壁回斩", "#ffce54", "blade"],
+    shadow: ["无影断月", "闪过攻击 · 回身背袭", "#df79ff", "shadow"],
+    bolt: ["破界雷鸣", "蓄满行程 · 折跃突袭", "#80e5ff", "storm"],
+    snipe: ["天外一线", "准星锁定 · 金弹折射", "#ffd65a", "shot"],
+    mine: ["引爆终曲", "连踩两雷 · 连锁引爆", "#ff8450", "fire"],
+    rift: ["归零时刻", "相位命中 · 裂缝吞噬", "#ba97ff", "rift"],
+    titan: ["陨日", "残血狂暴 · 陨石正中", "#ffb34e", "fire"],
+    ram: ["山崩", "破阵击退 · 二次撞墙", "#a2eaff", "blade"],
+    fate: ["星命裁决", "天斩签 · 三次命中", "#fff198", "storm"]
+  };
+  const runes = [["镜返", "#86edff"], ["镜影", "#90ffb4"], ["回响", "#ef90ff"], ["天斩", "#ffcf52"]];
+  const EXEC_TICKS = 42;
+  const SHOW_TICKS = 82;
+  const STRIKE_TICK = 46;
+  function dist(p, q) {
+    return Math.sqrt(distance2(p, q));
+  }
+  function alongLine(a, b, p) {
+    const dx = b.x - a.x, dy = b.y - a.y, k = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    return Math.sqrt((a.x + dx * k - p.x) ** 2 + (a.y + dy * k - p.y) ** 2);
+  }
+  class ArenaFive extends Brawl {
+    constructor(...args) {
+      super(...args);
+      this.pairs = {};
+      this.fifth = true;
+      this.frozen = 0;
+      this.pending = null;
+      this.cinema = null;
+      this.verdicts = [];
+      this.refunds = [];
+      this.runeSeed = (this.seed ^ 2528037557) >>> 0;
+      this.covers = [];
+      this.gardens = [];
+      this.eggs = [];
+      this.lenses = [];
+      this.linksFX = [];
+      for (const a of this.bodies) {
+        a.hp = a.max = health5[a.k];
+        Object.assign(a, {
+          odometer: 0,
+          ghost: 0,
+          bankAt: -10,
+          banks: 0,
+          pins: [],
+          lineHit: null,
+          lineFlight: null,
+          miles: 0,
+          warp: -5,
+          charged: 0,
+          boltBank: -1,
+          rune: -1,
+          runeEnd: 0,
+          haste: 0,
+          rapid: [],
+          support: 0,
+          stops: 0,
+          ultCount: 0,
+          cancelTill: 0,
+          perfect: null,
+          returnAt: 0,
+          lastQ: false,
+          reflectAt: 0,
+          thorns: [],
+          wake: 0,
+          zoneGift: 0,
+          stagger: 0,
+          shotSeq: 0,
+          blossom: 0
+        });
+        Object.assign(this.score[a.uid], { saved: 0, crits: 0, blocks: 0 });
+      }
+    }
+    hint(a, word) {
+      this.emit("guard", a, word);
+    }
+    rally(a, b, type) {
+      if (!a || !a.hp || !b.hp || b.ghost > this.t || a.team === b.team || this.pending || this.cinema || a.cancelTill > this.t || b.safe > this.t || b.guard > this.t) return;
+      const record = {
+        from: a.uid,
+        to: b.uid,
+        type,
+        origin: atPoint(b),
+        tick: this.tick,
+        until: this.tick + EXEC_TICKS,
+        hp: b.hp,
+        attacker: a.hp,
+        age: this.t,
+        state: "warning",
+        reactAt: this.tick + 15 + Math.floor(this.rand() * 14),
+        canRead: this.rand() < 0.47
+      };
+      this.verdicts.push(record);
+      this.pending = record;
+      this.emit("omen", b, record);
+      a.cancelTill = this.t + 4;
+    }
+    cancelVerdict(text) {
+      const f = this.pending;
+      if (!f) return;
+      f.state = "escaped";
+      f.reason = text;
+      this.pending = null;
+      const a = this.bodies[f.from], b = this.bodies[f.to];
+      if (b.hp) {
+        b.stops++;
+        this.hint(b, text);
+        this.emit("ring", b, "#82ffdc", 88);
+      }
+      if (a.hp) {
+        a.stun = Math.max(a.stun, this.t + 0.44);
+        a.energy = Math.max(0, a.energy - 12);
+      }
+    }
+    settleVerdict() {
+      const f = this.pending;
+      if (!f) return;
+      const a = this.bodies[f.from], b = this.bodies[f.to];
+      if (!a.hp || !b.hp) {
+        this.cancelVerdict("反杀解围");
+        return;
+      }
+      if (b.safe > this.t || b.guard > this.t) {
+        this.cancelVerdict("完美脱身");
+        return;
+      }
+      if (dist(f.origin, b) > 232) {
+        this.cancelVerdict("逃出锁定");
+        return;
+      }
+      if (this.tick >= f.until) {
+        f.state = "cut";
+        f.rest = b.hp;
+        this.pending = null;
+        this.cinema = __spreadProps(__spreadValues({}, f), { frame: 0, verdict: f });
+        this.emit("cut", a, f, b);
+      }
+    }
+    step(inputs = []) {
+      if (this.winner !== null) return;
+      if (this.cinema) {
+        const c = this.cinema;
+        this.tick++;
+        this.frozen++;
+        c.frame++;
+        if (c.frame === STRIKE_TICK) {
+          const a = this.bodies[c.from], b = this.bodies[c.to];
+          b.shield = 0;
+          c.verdict.state = "finished";
+          c.verdict.damage = b.hp;
+          this.debit(a, b, b.hp, "skill");
+          this.emit("strike", a, c, b);
+        }
+        if (c.frame >= SHOW_TICKS) {
+          this.cinema = null;
+          this.checkWinner();
+        }
+        return;
+      }
+      this.tick -= this.frozen;
+      super.step(inputs);
+      this.settleVerdict();
+      this.tick += this.frozen;
+    }
+    // 整局内只有拾取星星才抽签，使用独立的随机序列，回放不会重抽。
+    drawRune(a) {
+      this.runeSeed = Math.imul(this.runeSeed, 1664525) + 1013904223 >>> 0;
+      const roll = this.runeSeed >>> 29;
+      a.rune = roll < 3 ? 0 : roll < 5 ? 1 : roll < 7 ? 2 : 3;
+      a.runeEnd = this.t + 7;
+      a.fateHit = null;
+      this.heal(a, 7);
+      if (a.rune === 2 && a.k === 4) {
+        this.zone(a, "thorn", a, 55, 3.8, 7);
+        a.runeEnd = this.t + 0.9;
+      }
+      if (a.rune === 1) {
+        this.clone(a, true);
+        a.runeEnd = this.t + 1.2;
+      }
+      if (a.k === 10 || a.k === 21) {
+        const other = this.weakest(a);
+        if (other && other !== a) this.aid(a, other, 7);
+      }
+      this.emit("luck", a, a.rune);
+      this.emit("ring", a, runes[a.rune][1], a.r * 2);
+    }
+    terrain() {
+      super.terrain();
+      if (this.field === 0 && this.tick % 420 === 60 && !this.star) this.star = { x: W * 0.5, y: H * (0.32 + 0.36 * this.rand()), r: 16, end: this.t + 3.25 };
+      const t = this.t;
+      this.covers = this.covers.filter((q) => q.end > t && q.hp > 0);
+      this.lenses = this.lenses.filter((q) => q.end > t);
+      this.refunds = this.refunds.filter((q) => {
+        if (q.when > t) return true;
+        const a = this.bodies[q.a], b = this.bodies[q.b];
+        if (a.hp && b.hp && near(a, b, 145) && this.clear(a, b)) {
+          this.emit("dash", a, b);
+          this.hurt(a, b, 3);
+          this.proc(a, "追风连打");
+        }
+        return false;
+      });
+    }
+    weakest(a) {
+      const party = this.friends(a).filter((p) => p !== a);
+      return party.reduce((p, b) => !p || b.hp / b.max < p.hp / p.max ? b : p, null);
+    }
+    aid(a, b, n) {
+      if (!b || !b.hp) return;
+      const prev = b.hp;
+      this.heal(b, n);
+      const got = b.hp - prev;
+      if (got && a !== b) {
+        this.score[b.uid].heal -= got;
+        this.score[a.uid].heal += got;
+        this.score[a.uid].saved += got;
+        this.emit("bond", a, b, "#73ffb6");
+      }
+    }
+    debit(a, b, n, kind) {
+      if (a && b.k === 2 && b.veilUntil > this.t && a.uid !== b.veilVs && !this.cinema) return 0;
+      if (b.k === 19 && b.hp > 0 && n >= b.hp && !this.cinema && this.rebirth(b)) {
+        if (b.hp === 1) return 0;
+        n = b.hp - 1;
+      }
+      const damage = super.debit(a, b, n, kind);
+      if (damage && b.k === 9 && b.dash <= this.t) {
+        const surround = a && b.hitter != null && a.uid !== b.hitter && b.electricHit > this.t;
+        if (!surround) b.miles = damage >= 6 ? 0 : b.miles * 0.6;
+        b.hitter = a == null ? void 0 : a.uid;
+        b.electricHit = this.t + 1.35;
+      }
+      return damage;
+    }
+    defense(a) {
+      a.safe = this.t + 0.26;
+      a.guard = 0;
+      a.evadeAt = this.t + 7;
+      a.dodgeAt = this.t;
+      this.emit("ring", a, "#67fff5", a.r * 1.73);
+    }
+    riposte(a, b) {
+      if (!a || a.k !== 2 || !a.hp || !b || !b.hp || a.team === b.team || a.dodgeAt == null || a.safe <= this.t || this.t - a.dodgeAt > 0.221) return;
+      if (a.perfect && a.perfect.end > this.t) return;
+      a.perfect = { uid: b.uid, end: this.t + 2.8, precise: this.t - a.dodgeAt <= 0.12 };
+      a.q = Math.min(a.q, 0.25);
+      this.proc(a, "看破 · 绕背", true);
+    }
+    hit(a, b, n, level = 0) {
+      if (b.ghost > this.t) return 0;
+      if (b.safe > this.t) {
+        this.riposte(b, a);
+        this.perfectBlock(b, a);
+      }
+      n = this.advantageHit(a, b, n, level);
+      const rear = a.k === 2 && level === 1 && this.rear(a, b);
+      const value = super.hit(a, b, n, level);
+      if (!value) return value;
+      const t = this.t;
+      if (level) elemental(this, a, b);
+      if (a.k === 10) {
+        const ally = this.weakest(a);
+        if (ally && ally.hp < ally.max && a.support <= t) {
+          this.aid(a, ally, 2);
+          a.support = t + 3.15;
+        }
+      }
+      if (a.k === 24 && a.lastSwap > t) {
+        b.slow = t + 0.48;
+      }
+      if (a.k === 25 && level === 1) b.phaseWound = t + 4.5;
+      if (a.k === 2 && this.foes(a).length > 1 && (rear || level > 0)) {
+        a.veilVs = b.uid;
+        a.veilUntil = t + 1.9;
+        this.hint(a, "遁影");
+      }
+      if (a.k === 9 && level === 1 && a.charged > t) {
+        a.charged = 0;
+        this.emit("zap", a, b);
+        if (t - a.warp <= 1.05 || a.banks > a.boltBank && b.hp <= b.max * 0.5) this.rally(a, b, "bolt");
+        else {
+          this.hurt(a, b, 5);
+          a.energy = Math.min(100, a.energy + 10);
+        }
+      }
+      if (a.k === 15 && level === 1) {
+        b.rammed = { uid: a.uid, end: t + 0.55 };
+        if (a.ironRush > t) {
+          a.ironRush = 0;
+          b.push = t + 0.5;
+        }
+      }
+      if (rear && a.perfect && a.perfect.end > t && a.perfect.uid === b.uid) {
+        if (a.perfect.precise || a.wake > t || b.hp <= b.max * 0.55) this.rally(a, b, "shadow");
+        a.perfect = null;
+      }
+      if (a.k === 17 && level === 1) b.coldSeal = t + 3;
+      if (a.k === 17 && level === 2 && b.coldSeal > t) {
+        b.stun = t + 0.37;
+        this.proc(a, "霜印封步", true);
+      }
+      if (a.k === 5 && level === 1 && a.hp < 47) this.heal(a, 4);
+      if (!level && a.haste > t) this.refunds.push({ a: a.uid, b: b.uid, when: t + 0.16 });
+      if (a.k === 16 && !level && a.extra === 3) {
+        for (const p of this.friends(a)) if (near(a, p, 205)) {
+          p.buff = t + 1.6;
+          this.emit("bond", a, p, "#ffcd54");
+        }
+      }
+      if (a.rune === 3 && a.runeEnd > t) {
+        const h = a.fateHit;
+        a.fateHit = { uid: b.uid, n: h && h.uid === b.uid && h.expires >= t ? h.n + 1 : 1, expires: t + 2 };
+        if (a.fateHit.n >= 3) {
+          a.rune = -1;
+          this.rally(a, b, "fate");
+        } else this.hint(a, "天斩 " + a.fateHit.n + "/3");
+      }
+      return value;
+    }
+    collide(a, b) {
+      if (a.ghost > this.t || b.ghost > this.t || a.heldBy != null || b.heldBy != null || !a.hp || !b.hp || !touching(a, b)) return;
+      if (a.team !== b.team) {
+        const x = b.x - a.x, y = b.y - a.y, len = norm(x, y);
+        const impact = (p, sign) => sign * (p.dx * x + p.dy * y) * p.speed / len + (p.dash > this.t ? 820 : 0);
+        const lead = impact(a, 1) - impact(b, -1);
+        this.dueling = { lead: Math.abs(lead) < 45 ? -1 : lead > 0 ? a.uid : b.uid };
+        if (!(a.contact[b.uid] > this.t)) {
+          this.riposte(a, b);
+          this.riposte(b, a);
+          this.perfectBlock(a, b);
+          this.perfectBlock(b, a);
+        }
+      }
+      super.collide(a, b);
+      this.dueling = null;
+    }
+    wall(a) {
+      if (this.t < a.wall) return;
+      super.wall(a);
+      a.banks++;
+      a.bankAt = this.t;
+      if (a.k === 3) this.pinSword(a);
+      if (a.k === 4) this.grow(a);
+      if (a.k === 23 && a.dash > this.t && a.refundAt !== a.dash) {
+        a.refundAt = a.dash;
+        a.q = Math.max(0.5, a.q - 2.2);
+        this.proc(a, "折风 · 回转", true);
+      }
+      if (a.k === 18 && a.extra === 3) {
+        a.hardReflect = this.t + 1.1;
+        const ally = this.weakest(a);
+        if (ally && near(a, ally, 177)) {
+          this.protect(ally, 4);
+          this.emit("bond", a, ally, "#ffaa46");
+        }
+      }
+      if (a.rammed && a.rammed.end >= this.t && a.hp) {
+        const r = this.bodies[a.rammed.uid];
+        a.rammed = null;
+        if (r.hp && a.safe <= this.t) {
+          this.emit("nova", a, "#9bcaff", 88);
+          a.stun = this.t + 0.24;
+          if (a.hp <= 0.4 * a.max) this.rally(r, a, "ram");
+          else this.hurt(r, a, 6);
+        }
+      }
+    }
+    pinSword(a) {
+      const z = { x: a.x, y: a.y, end: this.t + 5 };
+      if (a.pins.length && near(z, a.pins[0], 48)) a.pins.shift();
+      a.pins.unshift(z);
+      a.pins.length = Math.min(2, a.pins.length);
+      this.emit("ring", z, "#ffe37c", 31);
+    }
+    lineTargets(a) {
+      const pin = a.pins[0];
+      if (!pin || pin.end <= this.t || dist(a, pin) < 58 || !this.clear(a, pin)) return [];
+      return this.foes(a).filter((b) => b.safe <= this.t && !b.flank && alongLine(a, pin, b) <= b.r + 13);
+    }
+    swordJ(a, b, bot) {
+      const t = this.t, f = fighters[3];
+      if (a.lineHit) {
+        const cut = a.lineHit;
+        a.lineHit = null;
+        a.lineFlight = cut;
+        a.dash = t + 0.33;
+        a.dashId = 1;
+        a.dmg = 13;
+        a.hits = [];
+        a.nextCast = t + 0.44;
+        const p = this.intercept(a, b, 820, 0.33);
+        if (!bot && a.steer) vector(a, (a.steer - 1) * TAU / 31);
+        else vector(a, aimed(a, p));
+        this.emit("cast", a, "折返", 1);
+        this.emit("dash", a, p);
+        return;
+      }
+      const pin = a.pins[0];
+      if (!pin) return;
+      const list = this.lineTargets(a);
+      a.q = 0;
+      a.needBank = a.banks + 2;
+      if (a.rune === 2) {
+        a.needBank--;
+        a.rune = -1;
+      }
+      a.nextCast = t + 0.15;
+      this.emit("ray", pin, a, f.color);
+      this.emit("cast", a, "牵剑", 1);
+      let victim = null;
+      for (const v of list) {
+        if (this.hit(a, v, victim ? 6 : 11, 1) && v.hp && (!victim || dist(a, v) < dist(a, victim))) victim = v;
+      }
+      if (!victim) {
+        a.stun = t + 0.46;
+        this.hint(a, "空斩");
+        return;
+      }
+      a.lineHit = { uid: victim.uid, banks: a.banks, end: t + 2.2 };
+      this.hint(victim, "剑痕");
+      this.emit("ring", victim, f.color, 69);
+    }
+    touch(a, b) {
+      var _a;
+      const q = a.lineFlight, old = b.hp;
+      super.touch(a, b);
+      if (a.k === 4) this.grow(a);
+      if (a.k === 15 && ((_a = b.rammed) == null ? void 0 : _a.uid) === a.uid && b.rammed.end > this.t) b.push = Math.max(b.push, this.t + 0.32);
+      if (q && a.dash > this.t && b.uid === q.uid && old > b.hp) {
+        if (a.banks > q.banks && this.t <= q.end) this.rally(a, b, "sword");
+        a.lineFlight = null;
+      }
+    }
+    swordInput(a, input, bot) {
+      const t = this.t;
+      if (a.nextCast > t || a.safe > t || a.dash > t || a.push > t) return;
+      const tap = !bot && input & 64 && !a.jHeld;
+      if (tap) a.askBlade = t + 0.16;
+      if (!bot && !(a.askBlade >= t)) return;
+      if (a.lineHit) {
+        const b = this.bodies[a.lineHit.uid];
+        if (!b.hp) {
+          a.lineHit = null;
+          return;
+        }
+        if (bot) {
+          const need = a.banks === a.lineHit.banks;
+          const p = this.intercept(a, b, 820, 0.33);
+          if (need && a.lineHit.end - t > 0.42 || b.safe > t || dist(a, p) > 257 + a.r + b.r || !this.clear(a, p, a.r * 0.7)) return;
+        }
+        a.askBlade = 0;
+        this.swordJ(a, b, bot);
+      } else if (!a.q && a.pins[0] && a.banks >= (a.needBank || 0)) {
+        if (bot && !this.lineTargets(a).length) return;
+        a.askBlade = 0;
+        this.swordJ(a, null, bot);
+      } else if (tap && !a.q) this.hint(a, "先撞墙钉剑");
+    }
+    // 剑阵锁定预判点，0.3 秒后从墙上的剑钉交叉落刃。离开剑路即可躲掉。
+    swordK(a, b) {
+      a.energy = 0;
+      const point = this.forecast(b, 0.31);
+      const starts = [...a.pins.map(atPoint), atPoint(a)];
+      this.lenses.push({ uid: a.uid, point, starts, until: this.t + 0.31 });
+      this.emit("cast", a, "交锋阵", 2);
+    }
+    resolveBlades() {
+      this.lenses = this.lenses.filter((z) => {
+        if (this.t < z.until) return true;
+        const a = this.bodies[z.uid];
+        if (!a.hp) return false;
+        for (const p of z.starts) this.emit("ray", p, z.point, "#ffdf62");
+        for (const b of this.foes(a)) {
+          const hits = z.starts.filter((p) => alongLine(p, z.point, b) < b.r + 14 && this.clear(p, b)).length;
+          if (hits) this.hit(a, b, 11 + 4 * hits, 2);
+        }
+        this.emit("cross", z.point, "#ffd859", 77);
+        return false;
+      });
+    }
+    decide(a, input) {
+      const bot = input === -1, t = this.t;
+      if (a.k !== 3) {
+        this.specialMove(a, input);
+        return;
+      }
+      if (!bot && input & 32 && a.evadeAt <= t) {
+        this.defense(a);
+        return;
+      }
+      this.swordInput(a, input, bot);
+      if (a.lineHit || a.dash > t || a.nextCast > t) return;
+      if (a.energy >= 100 && (bot || input & 128)) {
+        const b = this.skillTarget(a, true, bot);
+        if (b && (!bot || a.pins.length >= 1)) {
+          this.swordK(a, b);
+          a.nextCast = t + 0.6;
+          return;
+        }
+      }
+      if (bot && a.evadeAt <= t && a.react < t && (this.tick + a.uid) % 4 === 0 && this.threatened(a)) {
+        a.react = t + 0.48;
+        if (this.rand() < 0.28) this.defense(a);
+      }
+    }
+    // 同一对斗士只保留一个进攻方。绝不依赖全场第几次命中。
+    duel(a, b) {
+      var _a, _b;
+      const i = Math.min(a.uid, b.uid) * 16 + Math.max(a.uid, b.uid);
+      return (_b = (_a = this.pairs)[i]) != null ? _b : _a[i] = { owner: -1, amount: 0, end: 0, open: false, last: -10 };
+    }
+    breakGuard(a, b) {
+      const p = this.duel(a, b);
+      Object.assign(p, { owner: a.uid, amount: 3, end: this.t + 2.8, open: true, start: a.odometer, last: this.t });
+      this.hint(b, "破防");
+      this.emit("ring", b, "#ffe995", b.r + 24);
+    }
+    advantageHit(a, b, n, level) {
+      const t = this.t;
+      if (!a.hp || !b.hp || b.safe > t || this.dueling && this.dueling.lead !== a.uid) return n;
+      const p = this.duel(a, b);
+      if (t > p.end) {
+        p.owner = -1;
+        p.open = false;
+        p.amount = 0;
+      }
+      if (p.open && p.owner === a.uid) {
+        if (t - p.last < 0.28) return n;
+        const route = clamp((a.odometer - p.start) / W, 0, 1);
+        const mult2 = 1.25 + 0.95 * route;
+        p.open = false;
+        p.amount = 0;
+        p.last = t;
+        p.end = t + 0.28;
+        this.hint(a, "暴击 ×" + mult2.toFixed(1));
+        this.emit("cross", b, "#ffe871", 62);
+        this.score[a.uid].crits++;
+        return Math.round(n * mult2);
+      }
+      if (p.owner !== a.uid) {
+        p.owner = a.uid;
+        p.amount = 0;
+        p.open = false;
+        p.last = -10;
+      }
+      if (t - p.last < 0.3) return n;
+      const bank2 = t - a.bankAt <= 0.48, behind = this.rear(a, b);
+      p.amount += 1 + Number(bank2) + Number(behind);
+      p.end = t + 4;
+      p.last = t;
+      if (p.amount >= 3) this.breakGuard(a, b);
+      return n;
+    }
+    perfectBlock(a, b) {
+      if (!a || !b || !a.hp || !b.hp || a.safe <= this.t || a.dodgeAt == null || this.t - a.dodgeAt > 0.12 || a.savedDodge === a.dodgeAt || b.safe > this.t) return;
+      a.savedDodge = a.dodgeAt;
+      this.hint(a, "精准格挡");
+      this.breakGuard(a, b);
+      a.energy = Math.min(100, a.energy + 8);
+      this.score[a.uid].blocks++;
+    }
+    // 走位型斗士自动种花。三点围成的区域会短暂束缚进入者。
+    grow(a) {
+      if (a.seedAt > this.t || a.thorns.some((z) => near(z, a, 74))) return;
+      a.thorns.push(atPoint(a));
+      a.seedAt = this.t + 0.48;
+      this.proc(a, "播种 " + a.thorns.length + "/3");
+      if (a.thorns.length < 3) return;
+      const points = a.thorns.splice(0);
+      this.gardens.push({ points, owner: a.uid, end: this.t + 3.2, hits: [] });
+      this.emit("cast", a, "荆棘结界", 2);
+    }
+    gardensTick() {
+      this.gardens = this.gardens.filter((g) => {
+        if (g.end <= this.t) return false;
+        const a = this.bodies[g.owner], ps = g.points;
+        for (const b of this.foes(a)) {
+          if (g.hits.length >= 2) break;
+          if (g.hits.includes(b.uid) || b.safe > this.t) continue;
+          const signs = ps.map((p, i) => {
+            const q = ps[(i + 1) % 3];
+            return (q.x - p.x) * (b.y - p.y) - (q.y - p.y) * (b.x - p.x);
+          });
+          if (signs.every((k) => k > 0) || signs.every((k) => k < 0) || ps.some((p, i) => alongLine(p, ps[(i + 1) % 3], b) < b.r + 5)) {
+            g.hits.push(b.uid);
+            this.hit(a, b, this.n === 1 ? 12 : this.n <= 3 ? 7 : 5, 1);
+            b.slow = this.t + 0.73;
+            this.emit("ring", b, "#b3ff58", 60);
+          }
+        }
+        return true;
+      });
+    }
+    rebirth(b) {
+      if (b.returned || !b.egg || b.egg.end <= this.t) return false;
+      b.returned = true;
+      b.reviveAt = this.t + 0.66;
+      b.stun = b.safe = b.reviveAt;
+      b.x = b.egg.x;
+      b.y = b.egg.y;
+      b.egg = null;
+      b.dash = 0;
+      b.trace.length = 0;
+      this.emit("cast", b, "余烬未熄", 2);
+      this.emit("nova", b, "#ffce49", 90);
+      return true;
+    }
+    form(a) {
+      a.energy = 0;
+      a.ghost = this.t + 3;
+      a.glide = [];
+      a.curtain = [];
+      a.nextCast = this.t + 0.25;
+      this.emit("cast", a, "潜星", 2);
+      this.emit("ring", a, "#acb8ff", 80);
+    }
+    surface(a, attack) {
+      a.ghost = 0;
+      a.nextCast = this.t + 0.38;
+      if (attack) {
+        for (const b of this.foes(a)) if (a.glide.includes(b.uid) || near(a, b, 89)) {
+          this.emit("zap", a, b);
+          this.hit(a, b, a.glide.includes(b.uid) ? 21 : 10, 2);
+        }
+        this.emit("nova", a, "#81f9ff", 106);
+      } else this.protect(a, 9);
+      this.hint(a, attack ? "星轨回收" : "浮出护盾");
+    }
+    support(a) {
+      const p = this.weakest(a), target = p && p.hp < p.max * 0.92 ? p : a;
+      if (target !== a) {
+        const old = atPoint(a);
+        a.x = p.x - p.dx * (a.r + p.r + 8);
+        a.y = p.y - p.dy * (a.r + p.r + 8);
+        wallsClamp(a);
+        this.unstick(a, old);
+        a.trace.length = 0;
+        this.emit("bond", old, a, "#ff9fe1");
+      }
+      this.emit("nova", target, "#74f4b6", 158);
+      for (const b of this.friends(a)) if (near(b, target, 158)) {
+        this.aid(a, b, b === target ? 13 : 5);
+        b.stun = b.slow = 0;
+        this.protect(b, b === a ? 4 : 2);
+      }
+      if (this.n === 1) {
+        a.extra = 3;
+        this.protect(a, 6);
+        a.q = Math.min(a.q, 1);
+      }
+      const enemy = this.closest(a);
+      if (enemy && near(a, enemy, 180)) this.hit(a, enemy, 10, 2);
+    }
+    specialMove(a, input) {
+      const k = a.k, bot = input === -1, t = this.t;
+      if (k === 4 || k === 26 || k === 22 && a.ghost > t) {
+        if (a.evadeAt <= t && (!bot && input & 32 || bot && a.react <= t && this.tick % 5 === 0 && this.threatened(a) && (a.react = t + 0.55, this.rand() < 0.35))) this.defense(a);
+        if (k === 4) return;
+        if (k === 22) {
+          if (a.nextCast <= t && (!bot && input & 64 || bot && a.glide.length && a.ghost - t < 1.5)) this.surface(a, true);
+          else if (!bot && input & 128 && !a.kHeld && t >= a.nextCast) this.surface(a, false);
+          return;
+        }
+        if (!a.q && t >= a.nextCast && (bot || input & 64)) {
+          const p = this.skillTarget(a, false, bot);
+          if (p) this.small(a, p);
+        }
+        return;
+      }
+      if (k === 22 && a.energy >= 100 && (!bot && input & 128 || bot && this.foes(a).some((b) => near(a, b, 215)))) {
+        this.form(a);
+        return;
+      }
+      if (k === 21 && a.energy >= 100 && t >= a.nextCast) {
+        const p = this.weakest(a);
+        if (bot ? a.hp < a.max * 0.66 || p && p.hp < p.max * 0.72 : input & 128) {
+          this.emit("cast", a, "花间援护", 2);
+          this.support(a);
+          a.energy = 0;
+          a.nextCast = t + 0.55;
+          return;
+        }
+      }
+      super.decide(a, input);
+    }
+    skillTarget(a, ult, bot) {
+      var _a;
+      if (ult && (a.k === 21 || a.k === 22)) return null;
+      if (!ult && a.k === 9 && a.miles < 0.72 * W) return null;
+      if (!ult && a.k === 2 && ((_a = a.perfect) == null ? void 0 : _a.end) > this.t) {
+        const p = this.bodies[a.perfect.uid];
+        if (p.hp && p.safe <= this.t && near(a, p, 230) && this.clear(a, p)) return p;
+      }
+      if (!ult && a.k === 9 && bot && a.miles < 1.35 * W && a.hp > 45 && this.t - a.lastFight < 2.5) return null;
+      return super.skillTarget(a, ult, bot);
+    }
+    small(a, b) {
+      const t = this.t;
+      if (a.k === 9) {
+        a.charged = a.miles >= 1.35 * W ? t + 0.35 : 0;
+        a.boltBank = a.banks;
+        a.miles = 0;
+        a.discharge = t + 2.35;
+        if (a.charged) this.proc(a, "满程雷袭", true);
+      }
+      if (a.k === 19 && !a.returned) {
+        a.egg = __spreadProps(__spreadValues({}, atPoint(a)), { born: t, end: t + 6 });
+        this.hint(a, "放下火种");
+      }
+      if (a.k === 8) {
+        const u = aimed(a, this.intercept(a, b, 695, 0.78));
+        a.shotSeq++;
+        a.q = fighters[8].cd;
+        this.emit("cast", a, "追星三矢", 1);
+        for (let i = 0; i < 3; i++) {
+          const gold = i === 2;
+          const angle2 = gold && a.steer ? (a.steer - 1) * TAU / 31 : u + (i - 1) * 0.059;
+          this.shot(a, angle2, gold ? 9 : 6, 695, "shot", gold ? 3 : 1, 1, 0.12 * i);
+          Object.assign(this.shots.at(-1), { gold, seq: a.shotSeq });
+        }
+      } else super.small(a, b);
+      if (a.k === 9) {
+        a.q = 0;
+        if (a.rune === 2 && a.runeEnd > t) {
+          a.rune = -1;
+          a.miles = 0.72 * W;
+          a.discharge = t;
+        }
+      }
+      if (a.k === 13) {
+        const p = this.weakest(a) || a;
+        p.q = Math.max(0, p.q - 1.55);
+        p.evadeAt = Math.max(t, p.evadeAt - 0.9);
+        if (p.k === 9) p.miles = Math.min(W * 1.35, p.miles + W * 0.25);
+        this.emit("bond", a, p, "#68eaff");
+        this.hint(p, "冷却缩短");
+      }
+      if (a.k === 14) {
+        for (const p of this.friends(a).sort((x, y) => distance2(x, a) - distance2(y, a)).slice(0, 3)) if (near(a, p, 221)) {
+          p.haste = t + 3.5;
+          this.emit("bond", a, p, "#71ffe1");
+          this.hint(p, "攻速提升");
+        }
+      }
+      if (a.k === 5) a.wager = { hp: a.hp, end: t + 0.26 };
+      if (a.k === 6) {
+        const last = this.shots.at(-1);
+        if (last && last.owner === a.uid) last.rockWall = true;
+      }
+      if (a.rune === 2 && a.runeEnd > t && a.q > 0) {
+        a.rune = -1;
+        a.q = Math.min(0.72, a.q);
+        this.hint(a, "回响 · 再发");
+      }
+      if (a.k === 25 && this.t - a.warp < 2.2) this.protect(a, 6);
+    }
+    ultimate(a, b) {
+      if (a.k === 22) {
+        this.form(a);
+        return;
+      }
+      if (a.k === 21) {
+        a.energy = 0;
+        this.support(a);
+        return;
+      }
+      if (a.k === 7) {
+        const z = this.zones.find((q) => q.kind === "vortex" && q.owner === a.uid);
+        if (z && near(z, b, 132) && b.safe <= this.t && b.ghost <= this.t) {
+          a.energy = 0;
+          z.end = this.t;
+          a.grab = { uid: b.uid, end: this.t + 0.48 };
+          b.heldBy = a.uid;
+          this.emit("cast", a, "引力擒拿", 2);
+          return;
+        }
+      }
+      if (a.k === 16) {
+        for (const q of this.friends(a)) {
+          this.emit("bond", a, q, "#ffca55");
+          this.hint(q, "伤害提升");
+        }
+      }
+      if (a.k === 10) {
+        a.energy = 0;
+        this.emit("cast", a, "满月", 2);
+        this.emit("nova", b, fighters[a.k].color, 88);
+        this.splash(a, b, 88, 14, null, 2);
+        this.heal(a, 9);
+        this.aid(a, this.weakest(a), 4);
+        return;
+      }
+      super.ultimate(a, b);
+      if (a.k === 25) {
+        if (this.foes(a).length > 1) this.protect(a, 8);
+        for (const z of this.zones) if (z.kind === "rift" && z.owner === a.uid) z.rescued = [];
+      }
+      if (a.k === 16) for (const p of this.friends(a)) p.buff = this.t + 2.8;
+      if (a.k === 11) {
+        for (const z of this.zones) if (z.kind === "mine" && z.owner === a.uid) z.end = this.t;
+      }
+    }
+    pull(a, b) {
+      var _a, _b;
+      if (!(a == null ? void 0 : a.hp) || ((_a = a.grab) == null ? void 0 : _a.uid) !== b.uid || !b.hp || b.safe > this.t || b.ghost > this.t) {
+        b.heldBy = null;
+        if (((_b = a == null ? void 0 : a.grab) == null ? void 0 : _b.uid) === b.uid) a.grab = null;
+        return false;
+      }
+      const t = this.t, u = a.steer ? (a.steer - 1) * TAU / 31 : intAngle(a.dx, a.dy);
+      const p = atPoint(b), theta = u - (a.grab.end - t) * 9;
+      b.x = a.x + (a.r + b.r + 7) * motion.cos(theta);
+      b.y = a.y + (a.r + b.r + 7) * motion.sin(theta);
+      wallsClamp(b);
+      this.unstick(b, p);
+      if (t >= a.grab.end) {
+        b.heldBy = null;
+        a.grab = null;
+        vector(b, u);
+        b.push = t + 0.46;
+        this.emit("zap", a, b);
+        this.hit(a, b, 19, 2);
+        this.hint(a, "投掷");
+      }
+      return true;
+    }
+    move(a, input) {
+      const t = this.t, bot = input === -1, prev = atPoint(a), lastWarp = a.warp;
+      a.pins = a.pins.filter((q) => q.end > t);
+      if (a.lineHit && (a.lineHit.end < t || !this.bodies[a.lineHit.uid].hp)) a.lineHit = null;
+      if (a.lineFlight && a.dash <= t) {
+        a.lineFlight = null;
+        a.stun = Math.max(a.stun, t + 0.39);
+        this.hint(a, "失手");
+      }
+      if (a.charged && a.charged < t) {
+        a.charged = 0;
+        if (!a.hits.length) {
+          a.stun = t + 0.38;
+          this.hint(a, "过载");
+        }
+      }
+      if (a.wager && a.wager.end < t) {
+        if (!a.hits.length && a.hp > 1) this.hurt(null, a, Math.min(4, a.hp - 1));
+        a.wager = null;
+      }
+      if (a.ghost && a.ghost <= t) this.surface(a, false);
+      if (a.runeEnd < t) a.rune = -1;
+      if (a.reviveAt && a.reviveAt <= t) {
+        a.reviveAt = 0;
+        this.heal(a, 16);
+        this.emit("nova", a, "#ffab30", 107);
+        this.hint(a, "重燃");
+      }
+      if (a.egg && (a.egg.end <= t || t - a.egg.born > 0.35 && this.foes(a).some((b) => near(a.egg, b, b.r + 14)))) {
+        this.hint(a.egg, "火种熄灭");
+        a.egg = null;
+      }
+      const f = this.pending;
+      if (f && f.to === a.uid && a.evadeAt <= t && (!bot && input & 32 || bot && f.canRead && this.tick >= f.reactAt)) {
+        this.defense(a);
+        this.cancelVerdict("闪避处决");
+      }
+      if (a.heldBy != null) {
+        if (a.evadeAt <= t && !bot && input & 32) this.defense(a);
+        if (this.pull(this.bodies[a.heldBy], a)) return;
+      }
+      super.move(a, input);
+      a.jHeld = !bot && !!(input & 64);
+      a.kHeld = !bot && !!(input & 128);
+      const walked = Math.min(24, dist(prev, a));
+      a.odometer += walked;
+      if (a.k === 9 && a.dash <= t && a.warp === lastWarp && !(a.discharge > t)) a.miles = Math.min(W * 1.35, a.miles + walked);
+      if (this.field === 5 && near(a, { x: W / 2, y: H / 2 }, 164) && [2, 14, 23].includes(a.k)) {
+        if (!(a.wake > t)) this.hint(a, "借风");
+        a.wake = t + 1.8;
+        a.boost = t + 1.1;
+      }
+      if (a.k === 21 && this.fountain && near(a, this.fountain, 80) && this.tick % 39 === 0) {
+        const p = this.weakest(a);
+        if (p) this.aid(a, p, 3);
+        else a.extra = Math.min(3, a.extra + 1);
+      }
+      if (a.k === 22 && a.ghost > t) for (const p of this.friends(a)) {
+        if (a !== p && near(a, p, a.r + p.r + 25) && !a.curtain.includes(p.uid)) {
+          this.protect(p, 8);
+          a.curtain.push(p.uid);
+          this.emit("bond", a, p, "#7adfff");
+        }
+      }
+      if (a.k === 22 && a.ghost > t) for (const p of this.foes(a)) {
+        if (touching(a, p) && !a.glide.includes(p.uid)) {
+          a.glide.push(p.uid);
+          this.hint(p, "穿星");
+        }
+      }
+    }
+    heal(a, n) {
+      if (a.wither > this.t && a.hp < a.max && n > 0) {
+        a.wither = 0;
+        n = Math.max(0, n - 2);
+      }
+      super.heal(a, n);
+    }
+    crossGate(a, p, q) {
+      const span = dist(p, q);
+      a.odometer += span;
+      a.warp = this.t;
+      if (a.k === 9) {
+        a.miles = Math.min(W * 1.35, a.miles + span * (a.discharge > this.t ? 0.5 : 1));
+        this.hint(a, "折跃蓄电");
+      }
+      if (a.k === 25) {
+        const old = this.anchors.filter((z) => z.owner === a.uid);
+        if (old.length >= 2) this.anchors.splice(this.anchors.indexOf(old[0]), 1);
+        this.anchors.push({ x: p.x, y: p.y, owner: a.uid });
+        this.hint(a, "入口留锚");
+      }
+      if (a.k === 3) this.pinSword(a);
+    }
+    strikeTile(a, kind) {
+      if (kind === "B" && a.k === 15) {
+        a.ironRush = this.t + 1.4;
+        this.hint(a, "蓄冲");
+      }
+      if (kind === "I" && [1, 17, 20].includes(a.k)) {
+        a.slow = 0;
+        a.frosted = this.t + 5;
+        this.proc(a, "冰晶折射");
+      }
+      if (kind === "L" && [0, 19].includes(a.k) && a.zoneGift <= this.t) {
+        a.burnUntil = 0;
+        a.zoneGift = this.t + 2;
+        this.zone(a, "fire", a, 72, 2, 1);
+        this.proc(a, "借火", true);
+      }
+    }
+    bankShot(q) {
+      q.banks = (q.banks || 0) + 1;
+    }
+    reflect(q, a, b) {
+      if (q.kind === "clone") return false;
+      if (b.rune === 0 && b.runeEnd >= this.t || b.hardReflect > this.t) {
+        if (b.hardReflect > this.t) {
+          b.hardReflect = 0;
+          b.extra = 0;
+        } else b.rune = -1;
+        q.owner = b.uid;
+        q.gold = false;
+        q.seq = 0;
+        q.rockWall = false;
+        q.bounces = 1;
+        vector(q, aimed(q, a));
+        this.hint(b, "弹反");
+        this.emit("ring", b, "#84f6ff", 64);
+        return true;
+      }
+      return false;
+    }
+    shot(a, theta, power, vel, kind, bounces, lvl, delay) {
+      super.shot(a, theta, power, vel, kind, bounces, lvl, delay);
+      if (a.frosted > this.t && kind === "ice" && a.k !== 8) {
+        a.frosted = 0;
+        for (const turn of [-0.32, 0.32]) super.shot(a, theta + turn, 3, vel, "ice", 0, 1, delay);
+      }
+      if (a.amp > this.t && a.k === 12) {
+        a.amp = 0;
+        super.shot(a, theta, 6, vel, "spark", 1, 1, 0.24);
+        this.hint(a, "二重电弧");
+      }
+    }
+    shotTerrain(q, a) {
+      var _a;
+      const t = this.t;
+      if (q.kind === "clone") return false;
+      if (!q.lit) for (const z of this.zones) {
+        if (z.kind === "mine" && !z.boosted && z.owner !== a.uid && ((_a = this.bodies[z.owner]) == null ? void 0 : _a.team) === a.team && near(z, q, 45)) {
+          z.boosted = true;
+          z.r = 95;
+          q.lit = true;
+          this.emit("ring", z, "#ffdd6a", 94);
+          break;
+        }
+      }
+      if (q.rockWall && q.banks && !q.covered) {
+        q.covered = true;
+        this.covers.push(__spreadProps(__spreadValues({}, atPoint(q)), { team: a.team, r: 27, end: t + 2.8, hp: 1 }));
+      }
+      for (const p of this.covers) if (p.hp && p.team !== a.team && touching(q, p)) {
+        p.hp = 0;
+        this.emit("ring", q, "#edbd74", 50);
+        return true;
+      }
+      for (const z of this.zones) if ((z.kind === "vortex" || z.kind === "wind") && z.owner !== q.owner && near(q, z, z.r)) {
+        const u = intAngle(q.dx, q.dy), d = aimed(q, z) - u;
+        vector(q, u + clamp(motion.atan2(motion.sin(d), motion.cos(d)), -0.12, 0.12));
+        break;
+      }
+      if (q.bounces > 0 && (this.field === 1 || this.field === 6) && !(q.lastPad > t)) {
+        for (const g of this.gates) if (touching(q, g)) {
+          const u = aimed(g, q), x = motion.cos(u), y = motion.sin(u), dot = q.dx * x + q.dy * y;
+          if (dot < 0) {
+            q.dx -= 2 * x * dot;
+            q.dy -= 2 * y * dot;
+            q.bounces--;
+            this.bankShot(q);
+            q.lastPad = t + 0.16;
+            this.emit("ring", q, "#ffe870", 45);
+          }
+        }
+      }
+      for (const p of this.bodies) if (p.hp && p.team !== a.team && p.ghost > t && touching(q, p)) {
+        if (!p.glide.includes(a.uid)) p.glide.push(a.uid);
+        this.hint(p, "吞星");
+        return true;
+      }
+      return false;
+    }
+    afterShot(q, a, b) {
+      var _a;
+      if (a.k === 8 && q.gold && this.foes(a).length) {
+        const secondary = this.foes(a).filter((e) => e !== b && near(b, e, 210) && this.clear(b, e)).sort((u, v) => distance2(b, u) - distance2(b, v))[0];
+        if (secondary) {
+          this.emit("zap", b, secondary);
+          this.hurt(a, secondary, 6);
+          this.proc(a, "折射追击");
+        }
+      }
+      if (a.k === 8 && q.seq) {
+        if (!q.gold) {
+          b.bull = { from: a.uid, seq: q.seq, end: this.t + 2.4 };
+          this.hint(b, "靶印");
+        } else if (q.banks && ((_a = b.bull) == null ? void 0 : _a.from) === a.uid && b.bull.end > this.t && b.bull.seq === q.seq && (q.banks >= 2 || b.hp <= b.max * 0.65)) this.rally(a, b, "snipe");
+      }
+      if (a.k === 22 && q.banks) {
+        this.protect(a, 4);
+        const v = this.weakest(a);
+        if (v) this.protect(v, 6);
+      }
+    }
+    zoneAction(z, a, inside, done) {
+      const t = this.t;
+      if (!z.spent) z.spent = [];
+      if (a && z.kind === "rift" && z.rescued) {
+        for (const p of this.friends(a)) if (p !== a && near(p, z, z.r) && !z.rescued.includes(p.uid)) {
+          z.rescued.push(p.uid);
+          p.safe = Math.max(p.safe, t + 0.48);
+          this.emit("bond", a, p, "#b6aeff");
+          this.hint(p, "时间庇护");
+        }
+      }
+      if (z.kind === "mine" && !done && inside.length === 0 && this.zones.some((p) => p.kind === "lava" && p.end <= t + STEP && near(p, z, p.r))) z.end = t;
+      if (z.kind === "lava" && done) for (const p of inside) {
+        if ([0, 19].includes(p.k) && p.zoneGift <= t) {
+          z.spent.push(p.uid);
+          this.strikeTile(p, "L");
+        }
+      }
+      if ((z.kind === "beamX" || z.kind === "beamY") && done) for (const p of inside) {
+        if (p.k === 12 && !(p.beamAt > t) || p.k === 13 && p.shield > 0 || p.k === 9 && p.dash > t) {
+          z.spent.push(p.uid);
+          p.amp = t + 6;
+          p.beamAt = t + 7;
+          this.hint(p, "吸收雷电");
+          p.energy = Math.min(100, p.energy + 12);
+          if (p.k === 13) for (const other of this.friends(p)) {
+            other.q = Math.max(0, other.q - 1);
+            this.emit("bond", p, other, "#90fdff");
+          }
+        }
+      }
+    }
+    areaHit(z, a, b) {
+      if (!a || !a.hp || !b.hp) return;
+      if (z.kind === "mine") {
+        if (b.lastMine > this.t && b.hp <= b.max * 0.48) this.rally(a, b, "mine");
+        b.lastMine = this.t + 1.6;
+        for (const other of this.zones) if (other !== z && other.kind === "mine" && other.owner === a.uid && near(z, other, 172) && other.end > this.t + 0.13) {
+          other.end = this.t + 0.13;
+          this.emit("zap", z, other);
+        }
+      }
+      if (z.kind === "meteor" && a.fury > this.t && near(z, b, z.r * 0.64) && b.hp <= b.max * 0.55) this.rally(a, b, "titan");
+      if (z.kind === "rift" && b.phaseWound > this.t) {
+        z.ticks = z.ticks || {};
+        z.ticks[b.uid] = (z.ticks[b.uid] || 0) + 1;
+        if (z.ticks[b.uid] === 2 && b.hp <= b.max * 0.55) this.rally(a, b, "rift");
+      }
+    }
+    updateZones() {
+      super.updateZones();
+      this.resolveBlades();
+      this.gardensTick();
+    }
+  }
+  const PUBLIC_URL = "https://3097729287.github.io/ball-duel/?v=5";
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
   const glyphs = {
@@ -4242,13 +5438,114 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     }
     requestAnimationFrame(drift);
   }
+  const tactics = [
+    ["入门", "把火线铺在必经之路，别追着远程对手直跑。"],
+    ["入门", "先用冰棱减速再靠近，冰爆范围外很难留人。"],
+    ["极限", "留闪避接背袭，绕影步空了就要暴露落点。"],
+    ["极限", "等对手压到剑线上再出手，空斩后要再撞两次墙。"],
+    ["入门", "只管走位，把三个种点围成三角。贴着同一面墙收益很低。"],
+    ["进阶", "残血时狂袭能吸血，扑空却要交出 4 点生命。"],
+    ["入门", "让巨岩先撞墙，留下的石垒能替队友挡一发子弹。"],
+    ["进阶", "趁敌人仍在涡心时抓取，再选择一个危险落点。"],
+    ["极限", "前两箭留靶印，第三箭借墙回弹。贴身时难以打出折射。"],
+    ["极限", "穿门能攒行程，挨打会掉电，冲空还要承受硬直。"],
+    ["支援", "撞击吸血兼顾残血队友，自己血少，怕被集火。"],
+    ["进阶", "把地雷埋在同一条退路，别让对手有空隙逐个拆。"],
+    ["入门", "借雷墙打出第二发跳电，对手分散时连锁会变弱。"],
+    ["支援", "用小技保护最弱队友并减冷却，留住盾再开过载。"],
+    ["支援", "先靠近队友再冲刺，顺风能让队友的撞击带追打。"],
+    ["极限", "把对手夹在自己和墙之间，场地中央难以压墙。"],
+    ["支援", "队友技能就绪时再开战吼，独自冲远会浪费增伤。"],
+    ["进阶", "先用霜刃留印，三秒内接瞬狱定身。对手转向就可能落空。"],
+    ["入门", "撞墙攒满甲可弹反一发，攻击从身后打来时减伤失效。"],
+    ["进阶", "避开人群留一枚火种。敌人踩灭它，这次就无法重生。"],
+    ["进阶", "要抓对方减速的瞬间冻结，先交雪崩就没有控制。"],
+    ["支援", "将莲种存到救场时用，大招会把你带进队友身边的险区。"],
+    ["极限", "潜星可穿人吞弹，浮出时必须在引爆和护盾之间做选择。"],
+    ["进阶", "风梭撞墙缩短冷却，走直线会浪费回转机会。"],
+    ["进阶", "等分身绕到对手背后再换位，分身先撞掉就失去跳板。"],
+    ["极限", "让对手锁定你的落点再换位，用裂隙封住退路。"],
+    ["进阶", "别过早交牵引，留给残血狂暴时的落星。"]
+  ];
+  const finishGuide = [
+    [3, 1, "sword", "撞墙留下剑钉。敌人压上金线时按 J 牵剑，2.2 秒内借墙或弹鼓反弹，再用第二次 J 折返撞中同一人。方向键可指定折返角度。", "无视血线"],
+    [2, 5, "shadow", "用 L 闪过攻击，2.8 秒内用 J 绕到攻击者背后命中。前 0.12 秒精准闪避或有风眼加速时，可越过血线限制。", "通常 ≤ 55%"],
+    [9, 2, "bolt", "攒满 1.35 个场宽的行程，过门 1.05 秒内用 J 穿刺命中。其他地图可用满程 J 先撞墙再命中半血目标。", "过门无视血线"],
+    [8, 1, "snipe", "J 前两箭至少一发留靶印，再让同一轮金箭反弹后命中。按住方向可改变金箭方向，反弹两次可无视血线。", "一次反弹 ≤ 65%"],
+    [11, 3, "mine", "让同一目标在 1.6 秒内踩中两颗雷。先封路，等对方折回时再引爆。", "≤ 48%"],
+    [15, 1, "ram", "J 撞中残血目标，并在 0.55 秒内把它顶上墙或撞到弹鼓。", "≤ 40%"],
+    [25, 2, "rift", "J 的落点冲击命中后，4.5 秒内让同一人在 K 的裂缝中吃到两次伤害。", "≤ 55%"],
+    [26, 3, "titan", "低于 30 血进入狂暴。让第四次撞击召出的流星在狂暴结束前正中对手，J 可把人拉回去。", "≤ 55%"]
+  ];
+  const fieldNotes = [
+    ["月兔、莲心", "中央多刷新一颗星。治疗型斗士捡星时，也能给血量比例最低的队友回血。"],
+    ["剑客、钢犀、神射手", "弹鼓可留下剑钉，也能反射金箭。钢犀撞鼓后短暂强化顶飞距离。"],
+    ["飞雷神、时空行者", "传送的直线距离计入行程，过载时只计一半。时空行者在入口留锚，短时间内闪步可得盾。"],
+    ["赤焰、烬翎、爆弹", "火系双将踩中落火圈可转化为自己的火场。熔岩也会点燃爆弹的地雷。"],
+    ["电小鸡、脉冲机", "电小鸡每 7 秒可吸收一道雷束。脉冲机带盾接雷可给全队减冷却。"],
+    ["如影随风、青岚龙、岚貂", "穿过风眼获得顺风加速。如影随风借风时背袭处决不再受血量限制。"],
+    ["冰封、霜牙、夜刃", "冰系触碰冰晶不减速，下一次冰棱还会分裂出两束侧射。"],
+    ["莲心、月兔", "泉眼里莲心可治疗最弱队友，单人则攒莲瓣。月兔可以借泉眼和吸血打持久战。"],
+    ["自由搭配", "弹力块、传送门、冰块和熔岩都能触发对应斗士的机关效果。"]
+  ];
+  const fighterCards = fighters.map((f, i) => __spreadProps(__spreadValues({}, f), { hp: health5[i], difficulty: tactics[i][0], play: tactics[i][1] }));
+  for (const [i, changes] of [
+    [3, { passive: "落剑", pass: "墙上最多保留两枚剑钉，金线连接最近一枚", q: "牵剑", qt: "切过连线，命中后可再按 J 折返。再次牵剑需要两次反弹", e: "交锋阵", et: "剑钉和本体向预判点交叉出剑，0.31 秒后结算" }],
+    [4, { passive: "花种", pass: "碰墙或撞敌种下一株花种，相邻种点必须拉开距离", q: "三点成阵", qt: "每凑齐三株花种自动结阵，阵内和触边的敌人会受伤、减速", e: "", et: "" }],
+    [5, { qt: "短冲刺，命中吸血，未命中损失 4 点生命，最低保留 1 点" }],
+    [6, { qt: "发射反弹岩球，第一次反弹留下石垒抵挡敌方子弹" }],
+    [7, { e: "擒星", et: "涡心内抓住对手，0.48 秒后按方向掷出。敌人能闪避挣脱。无涡心时改为引爆" }],
+    [8, { q: "追星三矢", qt: "两支引导箭加一支金箭。方向键可控制金箭，弹射后有处决机会" }],
+    [9, { passive: "疾电", pass: "累计路程，过门也算。受伤损失电量，重伤清空", q: "雷袭", qt: "0.72 场宽即可冲刺，1.35 场宽蓄满。释放后 2.35 秒不能靠移动充能", et: "闪击对手与带印敌人，随后短暂加速" }],
+    [10, { pass: "近身吸血，同时治疗最虚弱的队友", et: "月蚀冲击，治疗自己和最虚弱的队友" }],
+    [11, { pass: "撞墙埋雷，对手靠近引爆，也能点燃附近地雷" }],
+    [13, { qt: "给自己和最弱队友护盾，受援者小技提前 1.55 秒，闪避提前 0.9 秒" }],
+    [14, { qt: "借风冲刺。最近两名队友顺风 3.5 秒，撞击后 0.16 秒内保持近距离就会追加一次攻击" }],
+    [16, { et: "震荡目标和附近两名敌人，全队接下来的 2.8 秒每次攻击增加 2 点基础伤害" }],
+    [18, { pass: "正面消耗甲减伤，满甲反弹能给附近队友护盾，1.1 秒内可反射子弹" }],
+    [19, { passive: "重燃", pass: "J 在起点留下 6 秒火种，致命伤时回到火种复活一次。火种能被踩灭，处决无法复活" }],
+    [21, { e: "花间援护", et: "传送到最虚弱的受伤队友背后，治疗、套盾并解除减速和眩晕。无目标时在原地释放" }],
+    [22, { e: "潜星", et: "潜行 3 秒，掠过友军给盾，穿过敌人或吞弹会留印。按 J 引爆，或再按 K 浮出获得护盾" }],
+    [25, { et: "与锚点换位，原地留 3 秒裂缝，减速并逐秒伤害敌人。队友首次进圈免伤 0.48 秒" }],
+    [23, { qt: "冲刺留风痕，冲刺中反弹使小技提前 2.2 秒" }]
+  ]) Object.assign(fighterCards[i], changes);
+  const kitOf = (k) => fighterCards[k];
+  function starsGuide(page = 0) {
+    const nav = ["处决连招", "地图克制", "幸运星签"].map((title, i) => '<button class="' + (page === i ? "on" : "") + '" data-act="secrets" data-num="' + i + '">' + title + "</button>").join("");
+    let body = "";
+    if (!page) {
+      body = "<p>达成连招后会锁定对手 0.7 秒。对方按 L 闪避、逃出红圈或先击倒你，处决就会失败，你会短暂硬直。电脑和玩家遵守相同条件。</p>" + finishGuide.map(([k, map, id, text, rule]) => '<div class="entry recipe">' + picture(k) + '<div><h3 style="color:' + finishDefs[id][2] + '">' + finishDefs[id][0] + " <small>" + rule + "</small></h3><b>" + fighters[k].name + " · " + grounds[map].name + "</b><p>" + text + '</p><div class="recipeBtns"><button class="soft try" data-act="trykit" data-num="' + k + '">选用阵容</button>' + showDemoButton(id) + "</div></div></div>").join("");
+    } else if (page === 1) {
+      body = '<p>每个元素只有一种优势对局。技能命中才会触发，每个斗士至少间隔 6 秒。元素不会成倍放大伤害。</p><div class="elementsTable">' + Array.from(wheel, (v, i) => "<div><b>" + v + " 克 " + wheel[(i + 1) % 8] + "</b><small>" + counterEffect[i] + "</small></div>").join("") + "</div>" + grounds.map((m, i) => "<article><h3>" + m.name + "</h3><b>" + fieldNotes[i][0] + "</b><p>" + fieldNotes[i][1] + "</p></article>").join("");
+    } else {
+      body = "<p>地图上抢金星会回复 7 点生命并随机抽取一次。满血也能抢。签效最多保留 7 秒，再捡星会换掉旧签。抽签结果随对局一同回放。</p>" + ["反射下一发敌方弹丸，分身不会被反射。", "立即生成一个追踪分身，命中后消失。", "下次小技可以更快再用。剑客少攒一次反弹，飞雷神获得起步电量，仙人掌立即种刺。", "同一人连续命中同一对手三次，每次间隔不超过两秒，即可发起无视血线的「星命裁决」。对手仍可闪开。"].map((v, i) => '<article><h3 style="color:' + runes[i][1] + '">' + runes[i][0] + "　" + ["37.5%", "25%", "25%", "12.5%"][i] + "</h3><p>" + v + "</p></article>").join("");
+    }
+    if (page === 2) body += '<div class="recipeBtns">' + showDemoButton("fate") + "</div>";
+    showDialog("必杀手册", '<div class="tabs">' + nav + "</div>" + body, "wide secrets");
+  }
+  function setupKit(k) {
+    const choice = finishGuide.find((entry) => entry[0] === k);
+    if (!choice) return;
+    const rival = k === 9 ? 25 : k === 26 ? 6 : k === 2 ? 8 : 1;
+    slots.splice(0, slots.length, ...[k, rival, ...fighters.map((f) => f.index).filter((i) => i !== k && i !== rival)].slice(0, 10));
+    chaos = false;
+    widthTeam = 1;
+    mode = 0;
+    sizeMap = 1;
+    field = choice[1];
+    bank = Math.floor(k / 9);
+    focusId = 0;
+    selectView();
+    popup.close();
+    toast("已选 " + fighters[k].name + " · " + grounds[field].name);
+  }
   const menu = $("#home");
   const legacyStart = start;
   const loReplay = loadReplay;
   const loHome = home;
   const loPaint = paint;
   const previous = { setup, shareURL, finish, guide, selectView };
-  const slots = [0, 1, 3, 12, 10, 7, 16, 19, 20, 25];
+  const slots = [3, 1, 0, 12, 10, 7, 16, 19, 20, 25];
   const kindName = (n) => n + "v" + n;
   const sizes = ["小型", "标准", "大型"];
   const gameName = (s) => s.ffa ? s.ids.length + "人混战" : kindName(s.ids.length / 2);
@@ -4258,6 +5555,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
   let bank = 0;
   let focusId = 0;
   let manualPlay = false;
+  field = 1;
   const mkey = "custom4";
   const defaultGrid = Array.from({ length: 96 }, (_, i) => ({ 13: "a", 82: "b", 37: "a", 58: "b", 73: "a", 22: "b", 28: "L", 67: "I", 9: "P", 86: "P", 32: "B", 63: "B", 42: "W", 53: "W" })[i] || ".").join("");
   let layout = read(mkey, defaultGrid);
@@ -4273,7 +5571,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
   if (!validMap(layout)) layout = defaultGrid;
   grounds.push({ name: "自定义地图", desc: "12 × 8 方格场地，包含自选机关和出生点。", color: "#ffc853", bg: "#162435", symbol: "▦", i: 8 });
   function mapUI() {
-    showDialog("选择场地", '<div class="tabs">' + sizes.map((t, i) => '<button data-act="scale" data-num="' + i + '" class="' + (i === sizeMap ? "on" : "") + '">' + t + "</button>").join("") + '</div><div class="mapList">' + grounds.map((m, i) => '<button class="entry map ' + (i === field ? "active" : "") + '" data-act="mapset" data-num="' + i + '"><span class="tile" style="color:' + m.color + ";background-color:" + m.bg + '"><em>' + m.symbol + "</em></span><div><h3>" + m.name + "</h3><p>" + m.desc + "</p></div></button>").join("") + '</div><button class="soft full" data-act="edit">编辑自定义地图</button>', "wide mapsView");
+    showDialog("选择场地", '<div class="tabs">' + sizes.map((t, i) => '<button data-act="scale" data-num="' + i + '" class="' + (i === sizeMap ? "on" : "") + '">' + t + "</button>").join("") + '</div><div class="mapList">' + grounds.map((m, i) => '<button class="entry map ' + (i === field ? "active" : "") + '" data-act="mapset" data-num="' + i + '"><span class="tile" style="color:' + m.color + ";background-color:" + m.bg + '"><em>' + m.symbol + "</em></span><div><h3>" + m.name + "</h3><p>" + m.desc + "</p><small>适合 " + fieldNotes[i][0] + "</small></div></button>").join("") + '</div><button class="soft full" data-act="edit">编辑自定义地图</button>', "wide mapsView");
   }
   function gridUI() {
     const row = Array.from({ length: 12 }, (_, i) => "<span>" + String.fromCharCode(65 + i) + "</span>").join("");
@@ -4307,10 +5605,15 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
   });
   for (const key of ["pointerup", "pointercancel", "blur"]) window.addEventListener(key, () => pen = false);
   function skills() {
-    showDialog("角色图鉴", '<p>撞击或小技给对手留印 5 秒。自己接大招，或队友接任一技能，都能触发联动。属性相克时，单次 6 点以上的攻击增伤约 11%。</p><div class="elements">火 克 木 克 岩 克 雷 克 星 克 刃 克 冰 克 风 克 火</div>' + fighters.map((f, k) => '<div class="entry">' + picture(k) + "<div><h3>" + f.name + ' <small style="color:' + f.color + '">' + f.el + "系 · " + f.hp + " 生命 · 碰撞 " + f.hit + "</small></h3><p><b>被动 · " + f.passive + "</b>　" + f.pass + "<br><b>小技 · " + f.q + "</b>　" + f.qt + "（" + f.cd + " 秒）<br><b>大招 · " + f.e + "</b>　" + f.et + "</p><small>" + (k === 2 || k === 17 ? "侧切命中后接大招　" : "") + "本机 " + rateV(k) + "</small></div></div>").join(""), "wide");
+    const sequence = [.../* @__PURE__ */ new Set([...slots.slice(0, widthTeam * 2), ...fighterCards.map((f) => f.index)])];
+    showDialog("角色图鉴", '<p>撞击或小技留印 5 秒。自己接大招，队友接任一技能，都能触发合击。属性只会带来短时优势。</p><button class="soft full" data-act="secrets" data-num="1">查看地图和元素克制</button>' + sequence.map((k) => {
+      const f = kitOf(k);
+      const cd = [3, 4, 9].includes(k) ? "" : "（" + f.cd + " 秒）";
+      return '<div class="entry kitGuide">' + picture(k) + "<div><h3>" + f.name + ' <small style="color:' + f.color + '">' + f.difficulty + " · " + f.el + "系 · " + f.hp + " 生命 · 碰撞 " + f.hit + '</small></h3><p class="lesson">' + f.play + "</p><p><b>被动 · " + f.passive + "</b>　" + f.pass + "<br><b>" + (k === 4 ? "自动" : "J") + " · " + f.q + "</b>　" + f.qt + cd + (f.e ? "<br><b>" + (k === 26 ? "自动" : "K") + " · " + f.e + "</b>　" + f.et : "") + "</p><small>本机 " + rateV(k) + "</small></div></div>";
+    }).join(""), "wide");
   }
   function how() {
-    showDialog("怎么玩", '<article><h3>选队，再开打</h3><p>点红蓝位置或大头像，再从下方三组斗士里挑人。支持 1v1 到 5v5。点「混战」进行四人乱斗，再点一次切换六人。团战按红蓝分队，混战只剩最后一球获胜。点左下场地可切换大小和绘制地图。</p><h3>弹球模式</h3><p>默认自动观战。球球沿直线弹射，撞墙反弹，撞到其他球会改变方向。技能会根据距离、弹道和标记自动释放。观战时可暂停和调整倍速。</p><h3>自由操作与好友联机</h3><p>自由操作时你操控红 1，混战时是 1P。联机时操控自己的位置，空位由电脑补齐。电脑用 WASD 移动，J 放小技，K 放大招。手机用左侧摇杆和右侧技能键。松开方向后继续弹射。</p><p>球上方依次显示生命、青色小技冷却和金色大招能量。小技或大招蓄满时会亮起。</p><h3>防御与连击</h3><p>按 L、Shift 或点「闪避」。前 0.22 秒避开攻击，随后 0.38 秒格挡，减伤七成。冷却 7 秒。自动观战时电脑会判断来袭方向。碰墙后短时间内迎面遭到攻击也能格挡一次。</p><p>连续命中同一目标，间隔不超过 2 秒即可连击。队友接招也计入。持续伤害不会刷段数。第三击破防，第五击额外击退。</p><h3>连招诀窍</h3><p>普攻或小技给敌人留印。5 秒内自己接大招、队友接小技或大招会触发合击。冰和刃触发碎冰剑阵，雷和星触发雷暴黑洞，火和风触发炎龙卷。每个敌人有 2.3 秒联动冷却。</p><h3>规则和回放</h3><p>消灭对方全队获胜。75 秒后比较剩余生命比例。平局双方均不得分。新完成的比赛自动进入公共回放，只保存阵容、地图、比分和游戏内操作。导出录像需在回放中点按钮。不会自动录制。</p><h3>异地联机</h3><p>选好地图和人数，点「好友联机」，优先创建公网房间，再发邀请链接或房号。房主保持页面在前台，空位由电脑补齐。也可选择直连房间。</p></article><button data-act="skills" class="soft full">查看技能图鉴</button>');
+    showDialog("怎么玩", '<article><h3>选队，再开打</h3><p>点红蓝位置或大头像，再从下方三组斗士里挑人。支持 1v1 到 5v5。点「混战」进行四人乱斗，再点一次切换六人。团战按红蓝分队，混战只剩最后一球获胜。点左下场地可切换大小和绘制地图。</p><h3>弹球模式</h3><p>默认自动观战。球球沿直线弹射，撞墙反弹，撞到其他球会改变方向。技能会根据距离、弹道和标记自动释放。观战时可暂停和调整倍速。</p><h3>自由操作与好友联机</h3><p>自由操作时你操控红 1，混战时是 1P。联机时操控自己的位置，空位由电脑补齐。电脑用 WASD 移动，J 放小技，K 放大招。手机用左侧摇杆和右侧技能键。松开方向后继续弹射。</p><p>球上方依次显示生命、青色小技冷却和金色大招能量。小技或大招蓄满时会亮起。</p><h3>先看预警，按 L 闪避</h3><p>每 7 秒能闪一次，短暂免伤。前 0.12 秒迎击会让进攻者破防。看到红色处决圈，闪避、逃出圈或击倒攻击者都能解围。</p><h3>抢先手，再追击</h3><p>撞得更正、更快的一方取得先手。技能命中、从背后撞或反弹后追击能积势，敌人反击会夺走先手。满 3 点势破防，2.8 秒内再命中就有暴击，绕行距离越远威力越高。连击数字只记录战果。</p><h3>英雄有不同玩法</h3><p>剑客靠墙上的剑钉，飞雷神靠路程，仙人掌只需控制走位。青条和金条按角色显示技能进度。点「必杀手册」看高阶连招和场地搭配。</p><h3>规则和回放</h3><p>消灭对方全队获胜。75 秒后比较剩余生命比例。平局双方均不得分。新完成的比赛自动进入公共回放，只保存阵容、地图、比分和游戏内操作。导出录像需在回放中点按钮。不会自动录制。</p><h3>异地联机</h3><p>选好地图和人数，点「好友联机」，优先创建公网房间，再发邀请链接或房号。房主保持页面在前台，空位由电脑补齐。也可选择直连房间。</p></article><button data-act="skills" class="soft full">查看技能图鉴</button>');
   }
   function rateV(k) {
     const s = records[fighters[k].name];
@@ -4325,7 +5628,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     if (!$("#stylebar")) {
       $("header [data-do=stats] span").textContent = "回放";
       $("header [data-do=stats]").setAttribute("aria-label", "对局回放与胜率");
-      $("#pickHead").innerHTML = '<div id="banks"></div><button data-act="skills" class="link">' + icon("book") + "角色图鉴</button>";
+      $("#pickHead").innerHTML = '<div id="banks"></div><button data-act="secrets" data-num="0" class="link finBook">必杀手册</button><button data-act="skills" class="link">' + icon("book") + "角色图鉴</button>";
       $("#deck").insertAdjacentHTML("beforebegin", '<div id="stylebar"><div id="positions"></div><div id="styleButtons"><div class="flatTabs" id="playStyle" role="group" aria-label="操作模式"></div><div class="flatTabs" id="series" role="group" aria-label="赛制"></div><button data-act="room" id="enterRoom">好友联机</button></div></div>');
       $("#modes").setAttribute("aria-label", "选择队伍规模");
     }
@@ -4340,17 +5643,17 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     $("#positions").innerHTML = positions().filter((x, i) => i % 2 === 0).concat(positions().filter((x, i) => i % 2)).join("");
     $("#banks").innerHTML = ["经典", "异能", "新星"].map((t, i) => '<button data-act="bank" data-num="' + i + '" class="' + (bank === i ? "on" : "") + '">' + t + "</button>").join("");
     $$(".fighter").forEach((el, i) => {
-      const idx = focusId % 2 === i ? focusId : i, k = slots[idx], c = fighters[k];
+      const idx = focusId % 2 === i ? focusId : i, k = slots[idx], c = kitOf(k);
       el.dataset.slot = idx;
       if (el.dataset.is !== k + "-" + idx) {
         el.dataset.is = k + "-" + idx;
         el.title = "被动 · " + c.passive + "　" + c.pass;
-        el.innerHTML = '<div class="lift"><div class="pad"></div><div class="art">' + picture(k) + '</div></div><div class="fname"><span class="who">' + (chaos ? idx + 1 + "P" : (i ? "蓝" : "红") + (1 + (idx >> 1))) + "</span><b>" + c.name + '</b><span class="hp">' + icon("heart") + c.hp + '</span></div><div class="bio"><strong>被动 · ' + c.passive + "</strong><span>" + c.q + "　" + c.e + '</span></div><small class="passTip">' + c.pass + "</small>";
+        el.innerHTML = '<div class="lift"><div class="pad"></div><div class="art">' + picture(k) + '</div></div><div class="fname"><span class="who">' + (chaos ? idx + 1 + "P" : (i ? "蓝" : "红") + (1 + (idx >> 1))) + "</span><b>" + c.name + '</b><span class="hp">' + icon("heart") + c.hp + '</span></div><div class="bio"><strong>' + c.difficulty + " · " + c.passive + "</strong><span>" + c.q + (c.e ? "　" + c.e : "") + '</span></div><small class="passTip">' + c.play + "</small>";
       }
     });
-    $("#roster").innerHTML = fighters.slice(bank * 9, bank * 9 + 9).map((c) => {
+    $("#roster").innerHTML = fighterCards.slice(bank * 9, bank * 9 + 9).map((c) => {
       const i = slots.slice(0, widthTeam * 2).indexOf(c.index);
-      return '<button class="card ' + (i < 0 ? "" : teamClass(i)) + '" data-pick="' + c.index + '" style="--glow:' + c.color + '55" title="' + c.passive + " · " + c.pass + " · " + rateV(c.index) + '">' + picture(c.index) + "<strong>" + c.name + "</strong>" + (i < 0 ? "" : '<span class="who">' + (chaos ? i + 1 + "P" : (i % 2 ? "蓝" : "红") + (1 + (i >> 1))) + "</span>") + "</button>";
+      return '<button class="card ' + (i < 0 ? "" : teamClass(i)) + '" data-pick="' + c.index + '" style="--glow:' + c.color + '55" title="' + c.difficulty + " · " + c.play + " · " + rateV(c.index) + '">' + picture(c.index) + "<strong>" + c.name + "</strong>" + (i < 0 ? "" : '<span class="who">' + (chaos ? i + 1 + "P" : (i % 2 ? "蓝" : "红") + (1 + (i >> 1))) + "</span>") + "</button>";
     }).join("");
     $("#roster").dataset.bank = bank;
   };
@@ -4408,6 +5711,15 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     if (!a) return false;
     const actions = {
       skills,
+      demo() {
+        example(d.clip);
+      },
+      secrets() {
+        starsGuide(n || 0);
+      },
+      trykit() {
+        setupKit(n);
+      },
       control() {
         manualPlay = n === 1;
         selectView();
@@ -4483,7 +5795,16 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     }
     return false;
   }
+  const demoKeys = { "sword": "W1szLDFdLDEsMCwxLCIiLDAsWyIiXSwxLDAsMCw1LDJd", "bolt": "W1s5LDddLDIsMCw2LCIiLDAsWyIiXSwxLDAsMCw1LDJd", "shadow": "W1syLDhdLDUsMCwxNiwiIiwwLFsiIl0sMSwwLDAsNSwyXQ", "snipe": "W1s4LDJdLDEsMCw3MywiIiwwLFsiIl0sMSwwLDAsNSwyXQ", "mine": "W1sxMSw0XSwzLDAsNSwiIiwwLFsiIl0sMSwwLDAsNSwyXQ", "ram": "W1sxNSwwXSwxLDAsMjAsIiIsMCxbIiJdLDEsMCwwLDUsMl0", "rift": "W1syNSw1XSwyLDAsNDcsIiIsMCxbIiJdLDEsMCwwLDUsMl0", "titan": "W1syNiw2XSwzLDAsNDksIiIsMCxbIiJdLDEsMCwwLDUsMl0", "fate": "W1s0LDBdLDAsMCwzMCwiIiwwLFsiIl0sMSwwLDAsNSwyXQ" };
+  function example(type) {
+    const v = unpack(demoKeys[type]);
+    if (v) start(v, true);
+  }
+  function showDemoButton(id) {
+    return '<button class="soft example" data-act="demo" data-clip="' + id + '">' + icon("play") + "实战回放</button>";
+  }
   function readiness(a) {
+    if (game.fifth) return charge5(a);
     const c = game instanceof ReplayV3 ? null : fighters[a.k];
     if (!c) return [clamp(1 - a.q / moves[a.k][11], 0, 1), a.k === 26 ? a.extra / 4 : a.energy / 100];
     const minor = clamp(1 - a.q / c.cd, 0, 1);
@@ -4546,7 +5867,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       disc(f.end.x, f.end.y, r, "#ac66fc35", "#e9b8ff", 2);
       ctx.restore();
     }
-    if (a.k === 3 || a.k === 18 || a.k === 21) {
+    if (a.k === 3 && !game.fifth || a.k === 18 || a.k === 21) {
       for (let j = 0; j < Math.min(3, a.extra); j++) {
         const u = t * 2.3 + j * TAU / 3, s = r + 9;
         ctx.save();
@@ -4559,6 +5880,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
         ctx.restore();
       }
     }
+    if (game.fifth) stateLayer(a, t);
     if (a.k === 26 && !a.enraged) {
       for (let j = 0; j < 4; j++) disc(x + (j - 1.5) * 9, y + r - 1, 3.5, j < a.extra ? "#ffe269" : "#3d1933", "#ffac65");
     }
@@ -4622,6 +5944,35 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     if (type === "hp" || type === "wall" || type === "hit") return eventFX(type, p, v);
     const c = ((_a = fighters[p.k]) == null ? void 0 : _a.color) || "#ffd05d", x = p.x, y = p.y;
     const fx2 = (style, color, r, dur, rest = {}) => flourish.push(__spreadValues({ x, y, color, r, born: game.t, dur, style }, rest));
+    if (type === "omen") {
+      playFx("click", 0.59, 0.67);
+      playFx("hit", 0.68, 0.64);
+      return;
+    }
+    if (type === "cut") {
+      playFx("hit", 0.45, 0.92);
+      playFx("click", 0.67, 0.68);
+      return;
+    }
+    if (type === "strike") {
+      playFx("hit", 0.64, 0.98);
+      playFx("hit", 1.33, 0.8);
+      shake = 9;
+      return;
+    }
+    if (type === "luck") {
+      fx2("guard", runes[v][1], 0, 1.26, { word: "星签 · " + runes[v][0] });
+      playFx("click", 1.32, 0.76);
+      return;
+    }
+    if (type === "bond") {
+      if (p !== v) fx2("dash", d, 0, 0.36, { end: atPoint(v) });
+      return;
+    }
+    if (type === "element") {
+      fx2("guard", fighters[d.k].color, 0, 0.81, { word: v });
+      return;
+    }
     if (type === "comboCount") {
       fx2(type, c, 0, 1.85, { count: v, side: d.side, total: d.total });
       if (v === 3 || v === 5) {
@@ -4901,16 +6252,416 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     ctx.save();
     if (!reduced && shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
     drawFloorProps(game.t);
-    for (const a of game.bodies) drawUnit(a, game.t);
+    if (game.fifth) fieldFX5();
+    for (const a of game.bodies) {
+      ctx.save();
+      if (a.ghost > game.t || a.veilUntil > game.t) ctx.globalAlpha = 0.48;
+      drawUnit(a, game.t);
+      ctx.restore();
+    }
     paintFx();
     showFlourish(game.t);
     drawComboMeters(game.t);
+    if (game.fifth) verdictUI();
     if (!reduced && flash > 0) {
       ctx.fillStyle = "rgba(255,215,170," + flash + ")";
       ctx.fillRect(0, 0, W, H);
     }
     ctx.restore();
+    if (game.cinema) cutScene(game.cinema);
   };
+  function cutText(text, x, y, px, color, align = "center", edge = "#090920") {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.transform(1, 0, -0.12, 1, 0, 0);
+    ctx.textAlign = align;
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.font = "1000 " + px + 'px "Microsoft YaHei","PingFang SC",Arial,sans-serif';
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = Math.max(2, px * 0.105);
+    ctx.strokeText(text, 0, 0);
+    ctx.fillStyle = color;
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+  function slashBlade(x, y, angle2, len, width, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle2);
+    const h = width;
+    path([[-len, 0], [0, -h], [len, 0], [0, h]], null, 0, color + "70");
+    path([[-len * 0.93, 0], [len * 0.09, -h * 0.37], [len, 0], [0, h * 0.48]], null, 0, color);
+    path([[-len * 0.93, 0], [len * 0.12, -h * 0.12], [len * 0.75, 0], [0, h * 0.15]], null, 0, "#ffffff");
+    ctx.restore();
+  }
+  function flashPortrait(k, x, y, r, flip, rot = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    if (flip) ctx.scale(-1, 1);
+    const im = rosterArt[k];
+    if (im == null ? void 0 : im.naturalWidth) ctx.drawImage(im, -r, -r, 2 * r, 2 * r);
+    else disc(0, 0, r, fighters[k].color);
+    ctx.restore();
+  }
+  function cutScene(c) {
+    const w = worldW, h = worldH, vert = portrait;
+    const a = game.bodies[c.from], b = game.bodies[c.to];
+    const [name, recipe, col, type] = finishDefs[c.type];
+    const phase = c.frame / SHOW_TICKS, hit = STRIKE_TICK / SHOW_TICKS, after = phase - hit;
+    const step = (x2) => clamp(x2, 0, 1), ease = (x2) => 1 - (1 - step(x2)) ** 3;
+    const charge = ease(phase * 5), fall = step((phase - 0.87) / 0.13), burst = step(after * 3.6);
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.globalAlpha = ease(phase * 11) * (1 - fall);
+    ctx.fillStyle = "#050824f8";
+    ctx.fillRect(0, 0, w, h);
+    const x = w * (vert ? 0.68 : 0.733), y = h * (vert ? 0.514 : 0.49);
+    const r = Math.min(w * 0.255, h * 0.35);
+    glow(w * 0.23, h * 0.44, r * 2, col + "67");
+    glow(x, y, r * 1.6, "#c446855c");
+    const cut = vert ? 0.6 : 0.53;
+    path([[0, 0], [w * cut, 0], [w * (cut - 0.26), h], [0, h]], null, 0, col + "22");
+    path([[w * cut, 0], [w * (cut - 0.26), h]], col + "aa", 2);
+    for (let j = 0; j < 74; j++) {
+      const ang = j * 2.399962, dx = Math.cos(ang), dy = Math.sin(ang), u = reduced ? 0.5 : (j * 0.571 + phase * 2.75) % 1;
+      const d = r * (0.62 + 1.5 * u), l = 27 + u * 268;
+      path([[x + dx * d, y + dy * d], [x + dx * (d + l), y + dy * (d + l)], [x + dx * d + dy * (1 + j % 6), y + dy * d - dx * (1 + j % 6)]], null, 0, j % 3 === 0 ? col + "61" : "#b1d8ff24");
+    }
+    for (let j = 0; j < 19; j++) {
+      const px2 = j * 96.21 % w, py = 45 + j * 74.3 % Math.max(1, h - 91);
+      starShape(px2, py, 2 + j % 3, 4, j % 2 ? col : "#fff");
+    }
+    const dash = reduced ? 0 : ease((phase - hit + 0.12) / 0.13);
+    const posX = w * (vert ? 0.25 : 0.245) - (1 - charge) * w * 0.28 + dash * w * 0.08, posY = h * (vert ? 0.37 : 0.46) - dash * r * 0.12;
+    const actorR = r * (0.8 + charge * 0.24 + dash * 0.12);
+    ctx.save();
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 20 * scale;
+    flashPortrait(a.k, posX, posY, actorR, false, -0.13 + dash * 0.14);
+    ctx.restore();
+    if (after < 0) {
+      const size = r * (vert ? 0.62 : 0.54);
+      flashPortrait(b.k, x, y, size, true, 0);
+      ctx.save();
+      ctx.translate(x, y);
+      if (!reduced) ctx.rotate(phase * 5);
+      const ring = size * (1.08 + 1.46 * (1 - step(phase / hit)) ** 2);
+      disc(0, 0, ring, null, col, 3);
+      disc(0, 0, ring + 6, null, "#f9feff66", 1);
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 2);
+        path([[ring + 23, -8], [ring - 9, 0], [ring + 23, 8]], null, 0, col);
+      }
+      ctx.restore();
+    }
+    const reach = ease((phase - 0.18) / 0.37);
+    if (type === "blade" || type === "shadow") {
+      for (let j = 0; j < 3; j++) {
+        let z = step((phase - 0.07 - j * 0.09) * 4.7);
+        if (!z) continue;
+        const an = [-0.35, 0.79, -1.15][j];
+        const dist2 = (1 - z) * 193;
+        slashBlade(x - dist2 * Math.cos(an), y - dist2 * Math.sin(an), an, z * (188 + burst * 252), (5 + 14 * (after >= 0)) * z, col);
+      }
+    } else if (type === "storm") {
+      for (let i = 0; i < 4; i++) {
+        const dots = [], angle2 = i * Math.PI * 0.5 - 0.45;
+        for (let j = 10; j >= 0; j--) {
+          const d = j / 10 * 340 + 245 * (1 - reach), bias = Math.sin(j * 21 + i * 23 + c.frame * 0.36) * Math.min(j * 7, 24);
+          dots.push([x + Math.cos(angle2) * d + Math.sin(angle2) * bias, y + Math.sin(angle2) * d - Math.cos(angle2) * bias]);
+        }
+        path(dots, col + "66", 13);
+        path(dots, col, 5);
+        path(dots, "white", 2);
+      }
+    } else if (type === "shot") {
+      disc(x, y, 68, null, "#fff", 2);
+      for (let i = 0; i < 4; i++) slashBlade(x, y, i * Math.PI / 2, 90, 1, col);
+      slashBlade(posX + (x - posX) * reach, posY + (y - posY) * reach, Math.atan2(y - posY, x - posX), 144 + reach * 145, 3 + 7 * reach, col);
+    } else if (type === "fire") {
+      const hx = x + (1 - reach) * 192, hy = y - (1 - reach) * 430;
+      slashBlade(hx + 56, hy - 123, -1.143, 232, 36, col);
+      glow(hx, hy, 105, "#ff6a32");
+      starShape(hx, hy, 55, 11, "#ff8242", "#fff195");
+      disc(hx, hy, 28, "#fff985");
+    } else {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(phase * 5);
+      for (let i = 0; i < 9; i++) {
+        ctx.rotate(0.73);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 35 + i * 12, 9 + i * 3, 0, 0, TAU);
+        ctx.lineWidth = 2.3;
+        ctx.strokeStyle = col;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (after >= 0) {
+      if (!reduced && after < 0.045) {
+        ctx.fillStyle = "#fff6cf99";
+        ctx.fillRect(0, 0, w, h);
+      }
+      const wave = ease(burst);
+      disc(x, y, 43 + wave * 227, null, col + "88", 11 * (1 - burst) + 0.1);
+      glow(x, y, 160, col + "ab");
+      starShape(x, y, 104 * (1 - burst), 13, "#fffddd");
+      for (let i = 0; i < 30; i++) {
+        const angle2 = i * 2.4, dist2 = wave * (75 + 17 * (i % 9)), l = (1 - burst) * 19 + 1;
+        ctx.save();
+        ctx.translate(x + Math.cos(angle2) * dist2, y + Math.sin(angle2) * dist2);
+        ctx.rotate(angle2 + burst);
+        path([[-l, -l * 0.28], [1.4 * l, 0], [0, l * 0.5]], null, 0, i % 2 ? col : "#eaf5ff");
+        ctx.restore();
+      }
+      cutText("−" + c.verdict.damage, x, y - 8, 42 + 18 * (1 - burst), "#fff");
+      cutText("击 破", x, y + 38, 23, col);
+    }
+    const edge = vert ? 20 : 18;
+    ctx.fillStyle = "#030617";
+    ctx.fillRect(0, 0, w, edge);
+    ctx.fillRect(0, h - edge, w, edge);
+    const titleY = h * (vert ? 0.723 : 0.806), titleX = vert ? w * 0.5 : w * 0.455;
+    const px = Math.min(w * 0.117, h * 0.131);
+    const tw = px * name.length * 0.62;
+    path([[titleX - tw - 29, titleY + px * 0.55], [titleX - tw, titleY - px * 0.57], [titleX + tw + 35, titleY - px * 0.62], [titleX + tw - 16, titleY + px * 0.5]], null, 0, "#06061cd9");
+    slashBlade(titleX, titleY + px * 0.54, -0.015, tw + 50, 2.7, col);
+    const grad = ctx.createLinearGradient(0, -px * 0.42, 0, px * 0.5);
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(0.44, "#fffeed");
+    grad.addColorStop(0.46, col);
+    grad.addColorStop(1, col);
+    cutText(name, titleX, titleY, px, grad);
+    cutText(recipe, titleX, titleY + px * 0.94, vert ? 18 : 16, "#f1f7ff");
+    const cap = vert ? h * 0.132 : h * 0.126;
+    cutText("极 限 处 决", w * 0.5, cap, vert ? 28 : 23, col);
+    cutText(fighters[a.k].name + "   VS   " + fighters[b.k].name, w * 0.5, cap + 29, 16, "#eeefff");
+    ctx.restore();
+  }
+  function verdictUI() {
+    const d = game.pending;
+    if (!d) return;
+    const b = game.bodies[d.to], a = game.bodies[d.from], k = clamp((d.until - game.tick + game.frozen) / EXEC_TICKS, 0, 1);
+    const own = canControl() && mySeat() === b.uid;
+    ctx.save();
+    disc(d.origin.x, d.origin.y, 232, "#ff1e4115", "#ff486798", 2);
+    const r = b.r + 10;
+    disc(b.x, b.y, r, "#ec313930", "#410617", 6);
+    ctx.strokeStyle = "#ffed7d";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, r, -Math.PI / 2, k * TAU - Math.PI / 2);
+    ctx.stroke();
+    ctx.setLineDash([6, 7]);
+    path([[a.x, a.y], [b.x, b.y]], "#ffdb8d", 2);
+    ctx.setLineDash([]);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const x = worldW / 2, y = portrait ? worldH * 0.19 : worldH * 0.17;
+    const str = own ? b.evadeAt <= game.t ? "危险！  按 L 闪避" : "危险！  冲出红圈" : "处决预警 · " + finishDefs[d.type][0];
+    path([[x - 142, y + 22], [x - 127, y - 22], [x + 142, y - 22], [x + 127, y + 22]], "#ffad79", 1.8, "#8d092af2");
+    cutText(str, x, y, 21, "#fff4bb");
+    ctx.restore();
+  }
+  function fieldFX5() {
+    const t = game.t;
+    for (const g of game.gardens) {
+      const pts = g.points.map((p) => [p.x, p.y]);
+      pts.push(pts[0]);
+      path(pts, "#a4ed61", 2.3, "#75e45224");
+      for (const p of g.points) drawSprite(4, p.x, p.y, 14);
+    }
+    for (const p of game.covers) {
+      disc(p.x, p.y, p.r, "#e18a3666", "#ffcb80", 2);
+      drawSprite(6, p.x, p.y, p.r * 0.8);
+    }
+    for (const z of game.lenses) for (const x of z.starts) {
+      ctx.save();
+      ctx.setLineDash([5, 6]);
+      path([[x.x, x.y], [z.point.x, z.point.y]], "#ffdf67", 2);
+      ctx.restore();
+    }
+    for (const a of game.bodies) {
+      if (!a.hp) continue;
+      if (a.k === 3) {
+        const fire = game.lineTargets(a).length && a.banks >= (a.needBank || 0) && !a.lineHit;
+        for (const [i, p] of a.pins.entries()) {
+          if (i === 0 && game.clear(a, p)) {
+            ctx.save();
+            ctx.setLineDash(fire ? [] : [7, 6]);
+            path([[a.x, a.y], [p.x, p.y]], fire ? "#ffcb1e" : "#ffdb8a89", fire ? 5 : 2);
+            if (fire) path([[a.x, a.y], [p.x, p.y]], "#fffee3", 1.6);
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(-0.55);
+          ctx.globalAlpha = i ? 0.58 : 1;
+          glow(0, 0, 25, "#ffbb36cc");
+          path([[0, -24], [-5, 6], [5, 6]], "#fff8ba", 1.5, "#ffbd37");
+          path([[-10, 7], [10, 7]], "#ffb32f", 4);
+          path([[0, 7], [0, 16]], "#fff", 3);
+          ctx.restore();
+        }
+        if (a.lineHit) {
+          const b = game.bodies[a.lineHit.uid], color = a.banks > a.lineHit.banks ? "#ff465d" : "#ffd962";
+          if (b.hp) {
+            disc(b.x, b.y, b.r + 8, null, color, 3);
+            slashBlade(b.x, b.y, -0.8, b.r + 16, 3, color);
+          }
+        }
+      }
+      for (const p of a.thorns) {
+        disc(p.x, p.y, 14, "#2a5f38", "#c5ff83", 2);
+        drawSprite(4, p.x, p.y, 12);
+      }
+      if (a.egg) {
+        const p = a.egg;
+        glow(p.x, p.y, 42, "#ff5e1b");
+        disc(p.x, p.y, 16, "#ff9a38", "#ffdfa1", 2);
+        starShape(p.x, p.y, 11, 5, "#fffce2");
+      }
+      if (a.grab) {
+        const b = game.bodies[a.grab.uid];
+        streak(a.x, a.y, b, "#ac75ff", 0.24, true);
+      }
+      if (a.k === 25 && a.phaseWound > t) disc(a.x, a.y, a.r + 5, null, "#d1bcff", 2);
+      if (a.k === 9 && a.miles >= 1.35 * W) {
+        glow(a.x, a.y, a.r * 2.3, "#79ebffcc");
+        disc(a.x, a.y, a.r + 6, null, "#7fecff", 2.5);
+      }
+      if (a.k === 22 && a.ghost > t) {
+        disc(a.x, a.y, 48, "#67a8ff3b", "#7afaff", 3);
+        for (const uid of a.glide) {
+          const b = game.bodies[uid];
+          if (b.hp) path([[b.x, b.y], [a.x, a.y]], "#8cd8ff85", 2);
+        }
+      }
+    }
+    for (const q of game.shots) if (q.gold && q.born <= t) {
+      glow(q.x, q.y, 26, "#ffed27cc");
+      starShape(q.x, q.y, 14, 5, "#ffcd21", "#ffffff");
+    }
+  }
+  function stateLayer(a, t) {
+    const x = a.x, y = a.y, r = a.r;
+    if (a.rune >= 0 && a.runeEnd > t) {
+      const u = t * 3;
+      starShape(x + Math.cos(u) * (r + 9), y + Math.sin(u) * (r + 9), 8, 5, runes[a.rune][1], "#fff");
+    }
+    const opp = game.foes(a).find((b) => {
+      const p = game.duel(a, b);
+      return p.owner === b.uid && p.end > t && p.open;
+    });
+    if (opp) disc(x, y, r + 5, null, "#ff7b56", 2);
+    if (a.haste > t || a.buff > t) {
+      const c = a.haste > t ? "#5fffc9" : "#ffd041";
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(6 * t);
+      ctx.setLineDash([11, 4]);
+      disc(0, 0, r + 5, null, c, 2.5);
+      ctx.restore();
+    }
+  }
+  function charge5(a) {
+    const t = game.t, k = a.k;
+    let q = clamp(1 - a.q / fighters[k].cd, 0, 1), e = a.energy / 100;
+    if (k === 3) q = a.lineHit ? clamp((a.lineHit.end - t) / 2.2, 0, 1) : !a.pins.length ? 0 : clamp((a.banks - (a.needBank || 0) + 2) / 2, 0, 1);
+    if (k === 4) {
+      q = a.thorns.length / 3;
+      e = game.gardens.some((g) => g.owner === a.uid) ? 1 : 0;
+    }
+    if (k === 9) q = clamp(a.miles / (W * 1.35), 0, 1);
+    if (k === 22 && a.ghost > t) {
+      q = 1;
+      e = (a.ghost - t) / 3;
+    }
+    if (k === 26) e = a.enraged ? clamp((a.fury - t) / 3, 0, 1) : clamp((a.max - a.hp) / (a.max - 30), 0, 1);
+    return [q, e];
+  }
+  function renderKit(a) {
+    var _a;
+    const f = kitOf(a.k), t = game.t, k = a.k;
+    const stick = $("#stick"), player = stick ? true : false;
+    let label2 = "", qtxt = f.q, etxt = f.e;
+    let minor = a.q > 0 ? a.q.toFixed(1) + "s" : "就绪", major = a.energy >= 100 ? "就绪" : Math.floor(a.energy) + "%";
+    let activate = !a.q;
+    if (k === 3) {
+      const n2 = Math.max(0, (a.needBank || 0) - a.banks), ok = game.lineTargets(a).length > 0;
+      if (a.lineHit) {
+        const hit = a.banks > a.lineHit.banks;
+        qtxt = hit ? "折返斩" : "折返";
+        minor = (a.lineHit.end - t).toFixed(1) + "s";
+        label2 = hit ? "J 折返命中剑痕目标，可触发处决" : "先借墙反弹，再按 J 折返";
+        activate = true;
+      } else {
+        minor = n2 ? "再弹 " + n2 : !a.pins.length ? "等落剑" : ok ? "斩！" : "等压线";
+        label2 = n2 ? "再次反弹 " + n2 + " 次恢复牵剑" : ok ? "敌人压线！按 J" : "牵剑 · 让敌人进入你和剑钉之间";
+        activate = !n2 && ok;
+      }
+    } else if (k === 4) {
+      label2 = "走位布阵 · 花种 " + a.thorns.length + "/3　凑齐后自动展开";
+    } else if (k === 9) {
+      const charged = a.miles >= W * 1.35;
+      activate = a.miles >= W * 0.72;
+      minor = charged ? "满程" : Math.floor(charge5(a)[0] * 100) + "%";
+      label2 = charged ? t - a.warp < 1.05 ? "折跃窗口！立刻 J" : "满程 · 借墙或穿门突击" : a.discharge > t ? "过载恢复中" : "移动蓄电 · 过门可计入行程";
+    } else if (k === 22 && a.ghost > t) {
+      qtxt = "收星";
+      etxt = "浮出";
+      activate = true;
+      minor = "印 ×" + a.glide.length;
+      major = Math.max(0, a.ghost - t).toFixed(1) + "s";
+      label2 = "潜行中 · J 引爆星印 / K 护盾脱离";
+    } else if (k === 2 && ((_a = a.perfect) == null ? void 0 : _a.end) > t) {
+      label2 = "已看破 · 按 J 切入对手背后";
+    } else if (k === 19 && a.egg) {
+      label2 = "守住火种 · " + (a.egg.end - t).toFixed(1) + "s";
+    } else if (k === 24 && !game.shots.some((v) => v.kind === "clone" && v.owner === a.uid)) {
+      minor = "等分身";
+      activate = false;
+    } else if (k === 26) {
+      major = a.fury > t ? "狂暴中" : a.enraged ? "已触发" : "残血自动";
+      label2 = "流星 " + a.extra + "/4　命中前按 J 牵引";
+    } else if (a.rune >= 0) label2 = "星签 · " + runes[a.rune][0] + "　" + Math.max(0, a.runeEnd - t).toFixed(1) + "s";
+    const msg = game.pending;
+    if (msg && msg.to === a.uid) label2 = "危险！按 L 闪避";
+    if (!player) {
+      if (!match.watch) {
+        const el = $("#extraControls span");
+        const text = msg ? "处决预警 · " + fighters[game.bodies[msg.from].k].name + " 锁定 " + fighters[game.bodies[msg.to].k].name : label2 ? f.name + " · " + label2.replace("按 J", "").replace("立刻 J", "立即突袭").replace("，可触发处决", "") : "弹球模式 · 自动观战";
+        if (el && el.textContent !== text) el.textContent = text;
+      }
+      return;
+    }
+    const hints = $("#extraControls .hints");
+    if (hints) hints.textContent = !a.hp ? "已退场 · 继续观战" : label2 || "你是 " + seatName(mySeat()) + " · WASD 移动 · J / K 施法 · L 闪避";
+    const q = $('[data-skill="64"]'), u = $('[data-skill="128"]'), l = $('[data-skill="32"]');
+    q.hidden = u.hidden = k === 4;
+    $("#extraControls").classList.toggle("simple", k === 4);
+    const rest = Math.max(0, a.evadeAt - t);
+    function set(btn, txt, sub, charge, on) {
+      btn.style.setProperty("--charge", 100 * charge + "%");
+      btn.classList.toggle("ready", !!a.hp && on);
+      const name = btn.querySelector("span"), status = btn.querySelector("small"), out = a.hp ? sub : "已退场";
+      if (name.textContent !== txt) name.textContent = txt;
+      if (status.textContent !== out) status.textContent = out;
+    }
+    const [m, n] = charge5(a);
+    set(l, "闪避", rest ? "L · " + rest.toFixed(1) + "s" : "L · 就绪", 1 - rest / 7, !rest);
+    if (k !== 4) {
+      set(q, qtxt, "J · " + minor, m, activate);
+      set(u, etxt, (k === 26 ? "" : "K · ") + major, n, k !== 26 && (n >= 1 || a.ghost > t));
+    }
+  }
+  function finishSummary(m) {
+    var _a;
+    if (!((_a = m.finishers) == null ? void 0 : _a.length)) return "";
+    return '<div class="roundFins">' + m.finishers.map((f) => "<p>第 " + f.round + " 局　<b>" + f.name + "</b>　" + fighters[f.hero].name + " 击破 " + fighters[f.vs].name + "　−" + f.damage + "</p>").join("") + "</div>";
+  }
   const keyset = /* @__PURE__ */ new Set();
   let presses = 0;
   let held = 0;
@@ -4995,7 +6746,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       }
     });
   }
-  const currentReplay = (s) => (s == null ? void 0 : s.v) === 3 || (s == null ? void 0 : s.v) === 4;
+  const currentReplay = (s) => (s == null ? void 0 : s.v) === 3 || (s == null ? void 0 : s.v) === 4 || (s == null ? void 0 : s.v) === 5;
   const active = () => screen === "battle" && currentReplay(match);
   const rngSeed = () => Math.floor(Math.random() * 4294967296);
   function validS(s) {
@@ -5007,17 +6758,17 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     return { v: s.v, ids: s.ids.slice(), mode: s.mode, field: s.field, seed: s.seed, mask: s.mask, size: (_a = s.size) != null ? _a : 1, ffa: !!s.ffa, grid: s.field === 8 ? s.grid : "" };
   }
   function newSpec() {
-    return { v: 4, ids: slots.slice(0, widthTeam * 2), field, mode: chaos ? 0 : mode, ffa: chaos, size: sizeMap, seed: rngSeed(), grid: field === 8 ? layout : "", mask: manualPlay ? 1 : 0 };
+    return { v: 5, ids: slots.slice(0, widthTeam * 2), field, mode: chaos ? 0 : mode, ffa: chaos, size: sizeMap, seed: rngSeed(), grid: field === 8 ? layout : "", mask: manualPlay ? 1 : 0 };
   }
   function pack(r) {
     var _a, _b;
-    return btoa(JSON.stringify([r.ids, r.field, r.mode, r.seed, r.grid || "", r.mask, r.logs || [], (_a = r.size) != null ? _a : 1, r.ffa ? 1 : 0, (_b = r.winner) != null ? _b : -1, r.v])).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+    return btoa(JSON.stringify([r.ids, r.field, r.mode, r.seed, r.grid || "", r.mask, r.logs || [], (_a = r.size) != null ? _a : 1, r.ffa ? 1 : 0, (_b = r.winner) != null ? _b : -1, r.v, r.medals || 0])).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
   }
   function unpack(x) {
     if (typeof x !== "string" || x.length > 35e4) return;
     try {
-      const [ids, field2, mode2, seed, grid, mask, logs, size = 1, free = 0, winner = -1, v = 3] = JSON.parse(atob(x.replace(/-/g, "+").replace(/_/g, "/")));
-      const s = { v, ids, field: field2, mode: mode2, seed, grid, mask, logs, size, ffa: free === 1, winner };
+      const [ids, field2, mode2, seed, grid, mask, logs, size = 1, free = 0, winner = -1, v = 3, medals = 0] = JSON.parse(atob(x.replace(/-/g, "+").replace(/_/g, "/")));
+      const s = { v, ids, field: field2, mode: mode2, seed, grid, mask, logs, size, ffa: free === 1, winner, medals: medals & 3 };
       if (validS(s) && Array.isArray(s.logs) && s.logs.length && s.logs.every((l) => atob(l).length % 4 === 0)) return s;
     } catch (e) {
     }
@@ -5072,13 +6823,13 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     s = s || newSpec();
     if (!validS(s)) return;
     online = !!(online && net && !watch);
-    if (!watch) s = __spreadProps(__spreadValues({}, s), { v: 4, mask: online ? s.mask : manualPlay ? 1 : 0 });
+    if (!watch) s = __spreadProps(__spreadValues({}, s), { v: 5, mask: online ? s.mask : manualPlay ? 1 : 0 });
     cancelAnimationFrame(request);
     pagePause = null;
     popup.close();
     resetKeys();
     toastEl.classList.remove("on");
-    match = __spreadProps(__spreadValues({}, baseSpec(s)), { watch, online, paused: false, logs: watch ? s.logs.slice() : [], wins: [0, 0], round: 0, rounds: [], tags: [], sums: s.ids.map(() => ({ hit: 0, skill: 0, heal: 0, count: 0, links: 0 })) });
+    match = __spreadProps(__spreadValues({}, baseSpec(s)), { watch, online, paused: false, logs: watch ? s.logs.slice() : [], wins: [0, 0], round: 0, rounds: [], tags: [], medals: 0, finishers: [], sums: s.ids.map(() => ({ hit: 0, skill: 0, heal: 0, count: 0, links: 0 })) });
     motion = fixedMotion;
     mult = 1;
     screen = "battle";
@@ -5090,6 +6841,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     $("#speed").hidden = canControl() || online || !!rec;
     $("#pause").setAttribute("aria-label", "暂停");
     $("#speed").textContent = "1×";
+    $("#extraControls").dataset.ver = String(match.v);
     $("#extraControls").hidden = false;
     $("#extraControls").innerHTML = watch ? '<button class="soft" data-act="video" id="exportBtn">导出整局录像</button>' : canControl() ? '<div id="stick"><i id="nub"></i></div><div class="hints"></div><button data-skill="32"><span>闪避</span><small></small></button><button data-skill="64"><span></span><small></small></button><button data-skill="128"><span></span><small></small></button>' : "<span>自动观战 · 弹射对决</span>";
     if (rec) $("#exportBtn").textContent = "正在录制 · 取消";
@@ -5106,7 +6858,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
   function launchRound() {
     match.round++;
     flourish = [];
-    const Engine = match.v === 3 ? ReplayV3 : Brawl;
+    const Engine = match.v === 3 ? ReplayV3 : match.v === 4 ? Brawl : ArenaFive;
     game = new Engine(match.ids, match.field, match.seed + Math.imul(match.round - 1, 2654435761) >>> 0, teamFX, match.size, match.ffa);
     if (match.field === 8) game.useMap(match.grid);
     fxs = [];
@@ -5125,7 +6877,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       el.innerHTML = game.bodies.filter((a) => a.uid % 2 === i).map((a) => '<div class="unit" style="--team:' + (match.ffa ? TEAM[a.uid] : TEAM[a.team]) + '" id="u' + a.uid + '">' + picture(a.k) + '<div class="vitals"><div class="line"><b>' + fighters[a.k].name + '</b><span class="num"></span></div><div class="life"><div></div></div><div class="power"><i></i></div></div></div>').join("");
     });
     clockEl.innerHTML = "<strong>" + (match.ffa ? "乱斗" : match.wins.join(" : ")) + "</strong><time></time>";
-    $("#matchName").innerHTML = "<span>" + sizes[match.size] + " · " + grounds[match.field].name + "</span><span>" + (match.watch ? match.v === 3 ? "旧版回放" : "回放" : busy() ? "联机" : gameName(match)) + " · 第 " + match.round + " 局</span>";
+    $("#matchName").innerHTML = "<span>" + sizes[match.size] + " · " + grounds[match.field].name + "</span><span>" + (match.watch ? match.v < 5 ? "旧版回放" : "回放" : busy() ? "联机" : gameName(match)) + " · 第 " + match.round + " 局</span>";
     $("#hud").dataset.size = game.n;
     if ($("#extraControls .hints")) $("#extraControls .hints").textContent = "你是 " + seatName(mySeat()) + " · WASD 移动 · J 小技 · K 大招 · L 闪避";
     updateHUD();
@@ -5145,6 +6897,10 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     }
     clockEl.querySelector("time").textContent = clockTime(game.t);
     const a = game.bodies[mySeat()], f = fighters[a.k];
+    if (game.fifth) {
+      renderKit(a);
+      return;
+    }
     if ($("#stick")) {
       const ready = a.k !== 24 || game.shots.some((q) => q.owner === a.uid && q.kind === "clone");
       const defense = $('[data-skill="32"]'), rest = Math.max(0, (a.evadeAt || 0) - game.t);
@@ -5206,7 +6962,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       }
     } else if (freeze > 0 && !busy()) freeze -= dt * mult;
     else {
-      lag += dt * mult;
+      lag += dt * (game.cinema ? 1 : mult);
       if (guest) {
         const p = net.sync[match.round];
         if (p) {
@@ -5224,7 +6980,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
         lag -= STEP;
         tickGame();
       }
-      if (game.t >= nextHud) {
+      if (game.t >= nextHud || game.cinema) {
         nextHud = game.t + 0.064;
         updateHUD();
       }
@@ -5238,7 +6994,16 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     const w = game.winner;
     if (w >= 0 && !match.ffa) match.wins[w]++;
     if (!match.watch) match.logs.push(btoa(running.log));
-    match.tags = [...new Set(match.tags.concat(highlights(game)))];
+    const tags = highlights(game);
+    if (tags.includes("连环合击")) match.medals |= 1;
+    if (game.fifth) {
+      for (const v of game.verdicts) if (v.state === "finished") {
+        match.finishers.push({ name: finishDefs[v.type][0], hero: game.bodies[v.from].k, vs: game.bodies[v.to].k, damage: v.damage, round: match.round });
+        match.medals |= 2;
+      }
+      if (match.medals & 2) tags.push("极限处决");
+    }
+    match.tags = [...new Set(match.tags.concat(tags))];
     match.rounds.push({ win: w, t: game.t, timeout: game.timeout });
     game.score.forEach((s, i) => {
       for (const key in s) match.sums[i][key] += s[key];
@@ -5258,7 +7023,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     playFx("hit", 0.53, 1);
   }
   function toRecord(m) {
-    return __spreadProps(__spreadValues({}, baseSpec(m)), { logs: m.logs.slice(), date: m.date, winner: m.winner, wins: m.wins.slice(), tags: m.tags.slice(), seconds: Math.round(m.rounds.reduce((s, q) => s + q.t, 0)) });
+    return __spreadProps(__spreadValues({}, baseSpec(m)), { logs: m.logs.slice(), date: m.date, winner: m.winner, medals: m.medals, wins: m.wins.slice(), tags: m.tags.slice(), seconds: Math.round(m.rounds.reduce((s, q) => s + q.t, 0)) });
   }
   function saveTeam() {
     if (match.saved) return;
@@ -5286,7 +7051,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     const m = match, w = m.winner, n = m.ids.length / 2;
     const list = m.sums.map((s, i) => '<div class="perf ' + teamClass(i) + '">' + picture(m.ids[i]) + "<b>" + fighters[m.ids[i]].name + "</b><span>" + s.hit + "</span><span>" + s.skill + "</span><span>" + s.heal + "</span><span>" + s.links + "</span></div>").join("");
     popup.className = "result";
-    popup.innerHTML = '<div class="sheet"><h2>' + icon("cup") + (w < 0 ? "平局" : m.ffa ? fighters[m.ids[w]].name + " 胜出" : n > 1 ? (w ? "蓝方" : "红方") + " 获胜" : fighters[m.ids[w]].name + " 获胜") + '</h2><div class="resultScore">' + (m.ffa ? gameName(m) : m.wins.join(" : ")) + "</div><small>" + grounds[m.field].name + " · " + modes[m.mode] + " · " + clockTime(m.rounds.reduce((s, r) => s + r.t, 0)) + '</small><div class="tagList">' + m.tags.join("　") + '</div><div class="perf"><b>斗士</b><span>撞击</span><span>技能</span><span>回血</span><span>联动</span></div>' + list + '<div class="btns links"><button data-act="rewatch">回放</button><button data-act="copy3">分享</button><button data-act="video">导出录像</button></div><div id="videoSave"></div><div class="btns"><button data-do="exit" class="soft">重新选球</button><button class="primary" data-act="' + (busy() ? "lobby" : "again3") + '">' + (busy() ? "返回房间" : "再来一场") + "</button></div></div>";
+    popup.innerHTML = '<div class="sheet"><h2>' + icon("cup") + (w < 0 ? "平局" : m.ffa ? fighters[m.ids[w]].name + " 胜出" : n > 1 ? (w ? "蓝方" : "红方") + " 获胜" : fighters[m.ids[w]].name + " 获胜") + '</h2><div class="resultScore">' + (m.ffa ? gameName(m) : m.wins.join(" : ")) + "</div><small>" + grounds[m.field].name + " · " + modes[m.mode] + " · " + clockTime(m.rounds.reduce((s, r) => s + r.t, 0)) + '</small><div class="tagList">' + m.tags.join("　") + "</div>" + finishSummary(m) + '<div class="perf"><b>斗士</b><span>撞击</span><span>技能</span><span>回血</span><span>联动</span></div>' + list + '<div class="btns links"><button data-act="rewatch">回放</button><button data-act="copy3">分享</button><button data-act="video">导出录像</button></div><div id="videoSave"></div><div class="btns"><button data-do="exit" class="soft">重新选球</button><button class="primary" data-act="' + (busy() ? "lobby" : "again3") + '">' + (busy() ? "返回房间" : "再来一场") + "</button></div></div>";
     popup.showModal();
   }
   home = function() {
@@ -5461,7 +7226,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
   const offlineQueue = read("pending3", []);
   function publishRecord(s) {
     if (location.protocol === "file:") return;
-    offlineQueue.push({ id: uuid(), packet: pack(s), red: s.wins[0], blue: s.wins[1], seconds: s.seconds, tags: tagsList.reduce((r, v, i) => s.tags.includes(v) ? r | 1 << i : r, 0) });
+    offlineQueue.push({ id: uuid(), packet: pack(s), red: s.wins[0], blue: s.wins[1], seconds: s.seconds, tags: tagsList.reduce((r, v, i) => s.tags.includes(v) ? r | 1 << i : r, s.tags.includes("极限处决") ? 8 : 0) });
     save("pending3", offlineQueue);
     flushWaiting();
   }
@@ -5512,7 +7277,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       listRows();
       return;
     }
-    if (tab === "hot") $("#rows").insertAdjacentHTML("beforebegin", "<small>自动筛选丝血险胜、大幅逆转、以少胜多和连续合击的比赛。</small>");
+    if (tab === "hot") $("#rows").insertAdjacentHTML("beforebegin", "<small>自动收录极限处决、丝血险胜、逆转、以少胜多和连续合击。</small>");
     getMore();
   }
   function listRows() {
@@ -5522,7 +7287,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       var _a, _b;
       const ids = s.ids;
       const names = [0, 1].map((j) => ids.filter((_, n) => n % 2 === j).map((k) => fighters[k].name).join(" · "));
-      const tags = ((_a = s.tags) == null ? void 0 : _a.filter((x) => tagsList.includes(x)).join("　")) || "";
+      const tags = ((_a = s.tags) == null ? void 0 : _a.filter((x) => tagsList.includes(x) || x === "极限处决").join("　")) || "";
       return '<button class="recRow" data-act="watch3" data-num="' + i + '"><span>' + picture(ids[0]) + picture(ids[1]) + "</span><div><b>" + (s.ffa ? s.ids.map((k) => fighters[k].name).join(" · ") + " ／ " + (s.winner >= 0 ? ((_b = fighters[ids[s.winner]]) == null ? void 0 : _b.name) + " 胜" : "平局") : names[0] + "　" + s.wins.join(" : ") + "　" + names[1]) + "</b><small>" + gameName(s) + " · " + grounds[s.field].name + " · " + new Date(s.date).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) + "</small>" + (tags ? "<strong>" + tags + "</strong>" : "") + "</div>" + icon("play") + "</button>";
     }).join("") || '<p class="empty">暂无符合条件的对局</p>';
   }
@@ -5537,7 +7302,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       for (const row of data) {
         const s = unpack(row.packet);
         if (!s) continue;
-        viewRows.push(__spreadProps(__spreadValues({}, s), { date: Date.parse(row.created_at), wins: [row.red, row.blue], tags: tagsList.filter((_, i) => row.tags & 1 << i), seconds: row.seconds }));
+        viewRows.push(__spreadProps(__spreadValues({}, s), { date: Date.parse(row.created_at), wins: [row.red, row.blue], tags: [...tagsList.filter((_, i) => i === 3 && s.v === 5 ? s.medals & 1 : row.tags & 1 << i), ...s.medals & 2 ? ["极限处决"] : []], seconds: row.seconds }));
       }
       remotePage++;
       listRows();
@@ -5690,7 +7455,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     }
     if (!callout.hidden) print(callout.textContent, w / 2, h / 2, 58, "#ffdc55");
   }
-  const prefix = "arenaqiu-v4-";
+  const prefix = "arenaqiu-v5-";
   function showRoomForm(code = "") {
     showDialog("好友联机", "<article><h3>创建房间</h3><p>" + (chaos ? widthTeam * 2 + "人混战" : kindName(widthTeam)) + " · " + grounds[field].name + " · " + modes[mode] + '。联机时每位玩家自由操作自己的球，空位由电脑补齐。</p><button class="primary full" data-act="host">创建公网房间</button><button class="soft full" data-act="direct">创建直连房间</button><h3>加入朋友的房间</h3><input id="roomCode" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="输入 7 位房号" value="' + code + '"><button class="soft full" data-act="join">加入对战</button><p id="errNet"></p><small>异地优先用公网房间。直连房使用 WebRTC，适合网络条件良好的好友。请仅向信任的朋友分享房号。</small></article>');
   }
@@ -5812,7 +7577,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     c.on("error", drop);
   }
   function hostMessage(n, o) {
-    var _a, _b, _c;
+    var _a, _b, _c, _d;
     if (net !== n || !o) return;
     if (o.kind === "deny") return lost(n, "房间已满或比赛已经开始。");
     if (o.kind === "seats" && validS(o.s) && Array.isArray(o.people) && o.people.length === o.s.ids.length && Number.isInteger(o.seat) && o.seat > 0 && o.seat < o.s.ids.length) {
@@ -5822,7 +7587,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       clearTimeout(n.timer);
       if (screen === "home") roomView();
     }
-    if (o.kind === "begin" && n.s && validS(o.s) && o.s.ids.length === n.s.ids.length) {
+    if (o.kind === "begin" && n.s && ((_a = o.s) == null ? void 0 : _a.v) === 5 && validS(o.s) && o.s.ids.length === n.s.ids.length) {
       n.sync = {};
       n.s = baseSpec(o.s);
       n.statusRound = 1;
@@ -5830,8 +7595,8 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
       start(n.s, false, true);
     }
     if (o.kind === "round" && Number.isInteger(o.round) && o.round <= 5) n.statusRound = o.round;
-    if (o.kind === "sync" && active() && Number.isInteger(o.round) && o.round >= 1 && o.round <= 5 && Number.isInteger(o.tick) && o.tick > 0 && o.tick <= 4500 && typeof o.log === "string" && o.log.length < 2048) {
-      const r = (_c = (_a = n.sync)[_b = o.round]) != null ? _c : _a[_b] = { tick: 0, log: "" };
+    if (o.kind === "sync" && active() && Number.isInteger(o.round) && o.round >= 1 && o.round <= 5 && Number.isInteger(o.tick) && o.tick > 0 && o.tick <= 5400 && typeof o.log === "string" && o.log.length < 2048) {
+      const r = (_d = (_b = n.sync)[_c = o.round]) != null ? _d : _b[_c] = { tick: 0, log: "" };
       if (r.tick >= o.tick) return;
       try {
         const l = atob(o.log);
@@ -5976,7 +7741,7 @@ window.miniFaces=["data:image/webp;base64,UklGRkwKAABXRUJQVlA4WAoAAAAQAAAAQwAAQw
     }
   }, true);
   function relayConnect(n) {
-    const room = "realtime:ball4-" + n.code, client = n.host ? "host" : uuid(), others = /* @__PURE__ */ new Map();
+    const room = "realtime:ball5-" + n.code, client = n.host ? "host" : uuid(), others = /* @__PURE__ */ new Map();
     const sock = new WebSocket(apiHost.split("/rest/")[0].replace("https:", "wss:") + "/realtime/v1/websocket?apikey=" + clientKey + "&vsn=1.0.0");
     let seq = 0, opened = false, last = Date.now();
     const write = (topic, event, payload) => {
